@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  {% load static %}
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ template_data.title }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="header">
+      <div class="header-container">
+        <div class="header-content">
+
+          <!-- LEFT -->
+          <div class="header-left">
+            <a href="/" class="logo-image-link">
+  <img src="{% static 'img/background.jpg' %}" alt="Logo" class="logo-image">
+</a>
+            <a href="/" class="nav-link">Home</a>
+          </div>
+
+          <!-- RIGHT -->
+          <div class="header-right">
+            <a href="/accounts/login/">Signup / Login</a>
+          </div>
+
+        </div>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main>
+      {% block content %}
+      {% endblock content %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+  <div class="footer-content">
+    <span>© 2026 JobFinder</span>
+
+    <a href="/about/" class="footer-about">About</a>
+  </div>
+</footer>
+
+  </body>
+</html>

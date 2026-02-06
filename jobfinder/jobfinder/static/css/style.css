@@ -1,0 +1,103 @@
+/* ===== Reset ===== */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ===== Page Layout ===== */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ===== Header ===== */
+.header {
+  width: 100%;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.header-container {
+  width: 100%;
+  padding: 12px 24px;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* pushes right side fully */
+}
+
+/* Left side */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  font-weight: bold;
+  font-size: 18px;
+  text-decoration: none;
+  color: #111;
+}
+
+.nav-link {
+  text-decoration: none;
+  color: #111;
+}
+
+/* Right side */
+.header-right {
+  margin-left: auto; /* HARD push to far right */
+}
+
+.header-right a {
+  text-decoration: none;
+  font-weight: 500;
+  color: #111;
+}
+
+/* ===== Main Content ===== */
+main {
+  flex: 1; /* THIS makes footer stick to bottom */
+  padding: 24px;
+}
+
+/* ===== Footer ===== */
+.footer {
+  width: 100%;
+  border-top: 1px solid #e5e7eb;
+  padding: 12px 24px;
+}
+
+.footer-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between; /* pushes About to right */
+}
+
+.footer-about {
+  text-decoration: none;
+  color: #111;
+  font-weight: 500;
+}
+
+
+
+.logo-image-link {
+  display: flex;
+  align-items: center;
+}
+
+.logo-image {
+  height: 40px;
+  width: auto;
+  object-fit: cover;
+}
