@@ -10,10 +10,9 @@
             <hr />
             <form method="POST">
               {% csrf_token %}
-              {{ template_data.form.as_p }}
-              <button type="submit"
-                class="btn bg-dark text-white">Sign Up
-              </button>
+              {{ form.as_p }}
+              <button type="submit" name="role" value="seeker" class="btn btn-primary">Sign Up as Job Seeker</button>
+              <button type="submit" name="role" value="recruiter" class="btn btn-secondary">Sign Up as Recruiter</button>
             </form>
           </div>
         </div>

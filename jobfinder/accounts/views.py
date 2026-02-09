@@ -3,6 +3,9 @@ from django.contrib.auth import login as auth_login, authenticate, logout as aut
 from .forms import CustomUserCreationForm, CustomErrorList
 from django.shortcuts import redirect
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import Group
+from .models import JobSeeker, Recruiter
+from .forms import CustomUserCreationForm
 @login_required
 def logout(request):
     auth_logout(request)
@@ -19,23 +22,31 @@ def login(request):
             password = request.POST['password']
         )
         if user is None:
-            template_data['error'] = 'The username or password is incorrect.'
+            template_data['error'] = 'The email or password is incorrect.'
             return render(request, 'accounts/login.html', {'template_data': template_data})
         else:
             auth_login(request, user)
             return redirect('home.index')
 def signup(request):
-    template_data = {}
-    template_data['title'] = 'Sign Up'
-    if request.method == 'GET':
-        template_data['form'] = CustomUserCreationForm()
-        return render(request, 'accounts/signup.html', {'template_data': template_data})
-    elif request.method == 'POST':
-        form = CustomUserCreationForm(request.POST, error_class=CustomErrorList)
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
         if form.is_valid():
-            form.save()
+            user = form.save()
+            
+            # Check which button was clicked
+            role = request.POST.get('role')
+
+            if role == 'recruiter':
+                group, _ = Group.objects.get_or_create(name='Recruiter')
+                user.groups.add(group)
+                Recruiter.objects.create(user=user)
+            else:
+                group, _ = Group.objects.get_or_create(name='JobSeeker')
+                user.groups.add(group)
+                JobSeeker.objects.create(user=user)
+
             return redirect('accounts.login')
-        else:
-            template_data['form'] = form
-            return render(request, 'accounts/signup.html', {'template_data': template_data})
-# Create your views here.
+    else:
+        form = CustomUserCreationForm()
+    
+    return render(request, 'accounts/signup.html', {'form': form})

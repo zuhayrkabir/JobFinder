@@ -1,3 +1,74 @@
 from django.db import models
+from django.conf import settings
+from django.contrib.auth.models import AbstractUser, BaseUserManager
 
-# Create your models here.
+class UserManager(BaseUserManager):
+    def create_user(self, email, username=None, password=None, **extra_fields):
+        email = self.normalize_email(email)
+        user = self.model(email=email, username=username, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, email, username=None, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        return self.create_user(email, username, password, **extra_fields)
+
+class CustomUser(AbstractUser):
+    username = models.CharField(max_length=150, unique=True, blank=True, null=True)
+    email = models.EmailField(unique=True)
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = []
+    objects = UserManager()
+
+class JobSeeker(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='seeker_profile')
+    headline = models.CharField(max_length=255, blank=True)
+    skills = models.TextField(blank=True)
+    location = models.CharField(max_length=100, blank=True)
+    links = models.JSONField(default=dict, blank=True)
+
+    def __str__(self):
+        return self.user.email
+
+class Seeker(CustomUser):
+    class Meta:
+        proxy = True
+        verbose_name = 'Job Seeker'
+        verbose_name_plural = 'Job Seekers'
+
+class Experience(models.Model):
+    seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE, related_name='experiences')
+    company = models.CharField(max_length=200)
+    role = models.CharField(max_length=200)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    description = models.TextField()
+
+class Education(models.Model):
+    seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE, related_name='education')
+    institution = models.CharField(max_length=200)
+    degree = models.CharField(max_length=200)
+    graduation_year = models.IntegerField()
+
+class Project(models.Model):
+    seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE, related_name='projects')
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    url = models.URLField(blank=True)
+
+class Recruiter(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='recruiter_profile')
+    company_name = models.CharField(max_length=255)
+    company_website = models.URLField(blank=True)
+    company_bio = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.user.email
+    
+class JobRecruiter(CustomUser):
+    class Meta:
+        proxy = True
+        verbose_name = 'Recruiter'
+        verbose_name_plural = 'Recruiters'
