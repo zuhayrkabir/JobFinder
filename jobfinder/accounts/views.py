@@ -6,10 +6,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from .models import JobSeeker, Recruiter
 from .forms import CustomUserCreationForm
+
 @login_required
 def logout(request):
     auth_logout(request)
     return redirect('home.index')
+
 def login(request):
     template_data = {}
     template_data['title'] = 'Login'
@@ -27,6 +29,7 @@ def login(request):
         else:
             auth_login(request, user)
             return redirect('home.index')
+        
 def signup(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -50,3 +53,6 @@ def signup(request):
         form = CustomUserCreationForm()
     
     return render(request, 'accounts/signup.html', {'form': form})
+
+def applications(request):
+    return render(request, 'accounts/applications.html')
