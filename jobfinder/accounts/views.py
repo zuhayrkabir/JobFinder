@@ -6,13 +6,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from .models import JobSeeker, Recruiter
 from .forms import CustomUserCreationForm
-from django.http import Http404
-
 @login_required
 def logout(request):
     auth_logout(request)
     return redirect('home.index')
-
 def login(request):
     template_data = {}
     template_data['title'] = 'Login'
@@ -53,16 +50,3 @@ def signup(request):
         form = CustomUserCreationForm()
     
     return render(request, 'accounts/signup.html', {'form': form})
-
-@login_required
-def profile(request):
-    is_recruiter = request.user.groups.filter(name='Recruiter').exists()
-    is_jobseeker = request.user.groups.filter(name='JobSeeker').exists()
-    if is_recruiter:
-        return render(request, 'accounts/recruiter_profile.html')
-    elif is_jobseeker:
-        return render(request, 'accounts/jobseeker_profile.html')
-    else:
-        raise Http404("User does not belong to a valid group.")
-        # TODO: handle this better, maybe redirect to home with an error message?
-        # (when user is neither recruiter nor jobseeker)
