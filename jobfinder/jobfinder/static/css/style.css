@@ -70,6 +70,29 @@ main {
   padding: 24px;
 }
 
+.hero-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 200px); /* center in remaining viewport below header/footer */
+}
+
+.btn-get-started {
+  display: inline-block;
+  padding: 14px 32px;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  background-color: #111;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+
+.btn-get-started:hover {
+  background-color: #333;
+}
+
 /* ===== Footer ===== */
 .footer {
   width: 100%;
