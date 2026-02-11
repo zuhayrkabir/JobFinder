@@ -1,6 +1,136 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
+
 {% block content %}
-<div class="p-3 mt-4">
-  <p>placeholder for JOBSEEKER profile content</p>
-</div>
-{% endblock content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h2 class="mb-0">My Profile</h2>
+      <div class="text-muted small">Signed in as {{ request.user.email }}</div>
+    </div>
+    <a href="{% url 'accounts.jobseeker_profile_edit' %}" class="btn btn-primary">
+      <i class="fa-solid fa-pen-to-square me-2"></i>Edit Profile
+    </a>
+  </div>
+
+  <!-- JobSeeker Summary -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Job Seeker Info</h5>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="fw-semibold">Headline</div>
+          <div class="text-muted">{{ profile.headline|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="fw-semibold">Location</div>
+          <div class="text-muted">{{ profile.location|default:"—" }}</div>
+        </div>
+
+        <div class="col-12">
+          <div class="fw-semibold">Skills</div>
+          <div class="text-muted" style="white-space: pre-wrap;">{{ profile.skills|default:"—" }}</div>
+        </div>
+
+        <div class="col-12">
+          <div class="fw-semibold">Links</div>
+          {% if profile.links %}
+            <pre class="bg-light border rounded p-3 mb-0"><code>{{ profile.links }}</code></pre>
+          {% else %}
+            <div class="text-muted">—</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Experiences -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="card-title mb-0">Experience</h5>
+      </div>
+
+      {% if profile.experiences.all %}
+        {% with exps=profile.experiences.all %}
+          {% if exps|length > 0 %}
+            <div class="list-group">
+              {% for exp in exps %}
+                <div class="list-group-item">
+                  <div class="d-flex justify-content-between">
+                    <div class="fw-semibold">{{ exp.role|default:"(No role)" }} — {{ exp.company|default:"(No company)" }}</div>
+                    <div class="text-muted small">
+                      {{ exp.start_date|default:"" }}{% if exp.start_date and exp.end_date %} – {% endif %}{{ exp.end_date|default:"" }}
+                    </div>
+                  </div>
+                  {% if exp.description %}
+                    <div class="text-muted mt-2" style="white-space: pre-wrap;">{{ exp.description }}</div>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-muted">No experience added yet.</div>
+          {% endif %}
+        {% endwith %}
+      {% else %}
+        <div class="text-muted">No experience added yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Education -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Education</h5>
+
+      {% if profile.education.all %}
+        {% for edu in profile.education.all %}
+          <div class="border rounded p-3 mb-3">
+            <div class="fw-bold">{{ edu.institution }}</div>
+            <div class="text-muted">
+              {{ edu.degree }} • Class of {{ edu.graduation_year }}
+            </div>
+          </div>
+        {% empty %}
+          <div class="text-muted">No education added yet.</div>
+        {% endfor %}
+      {% else %}
+        <div class="text-muted">No education added yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Projects -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Projects</h5>
+
+      {% if profile.projects.all %}
+        {% for proj in profile.projects.all %}
+          <div class="border rounded p-3 mb-3">
+            <div class="fw-bold">{{ proj.title }}</div>
+
+            {% if proj.url %}
+              <div class="mb-2">
+                <a href="{{ proj.url }}" target="_blank">{{ proj.url }}</a>
+              </div>
+            {% endif %}
+
+            {% if proj.description %}
+              <div class="text-muted" style="white-space: pre-wrap;">
+                {{ proj.description }}
+              </div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="text-muted">No projects added yet.</div>
+        {% endfor %}
+      {% else %}
+        <div class="text-muted">No projects added yet.</div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

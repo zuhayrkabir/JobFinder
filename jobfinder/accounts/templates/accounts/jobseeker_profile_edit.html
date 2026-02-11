@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h2 class="mb-0">Edit Profile</h2>
+      <div class="text-muted small">Update your profile info and add experiences, education, and projects.</div>
+    </div>
+    <a href="{% url 'accounts.profile' %}" class="btn btn-outline-secondary">
+      <i class="fa-solid fa-arrow-left me-2"></i>Back
+    </a>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <!-- JobSeeker fields -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Job Seeker Info</h5>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.headline.id_for_label }}">Headline</label>
+            {{ form.headline }}
+            {% if form.headline.errors %}<div class="text-danger small">{{ form.headline.errors }}</div>{% endif %}
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="{{ form.location.id_for_label }}">Location</label>
+            {{ form.location }}
+            {% if form.location.errors %}<div class="text-danger small">{{ form.location.errors }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="{{ form.skills.id_for_label }}">Skills</label>
+            {{ form.skills }}
+            {% if form.skills.errors %}<div class="text-danger small">{{ form.skills.errors }}</div>{% endif %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="{{ form.links.id_for_label }}">Links (JSON)</label>
+            {{ form.links }}
+            <div class="form-text">Example: {"portfolio":"https://...", "github":"https://..."}</div>
+            {% if form.links.errors %}<div class="text-danger small">{{ form.links.errors }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE FORMSET -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="card-title mb-0">Experience</h5>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('exp')">
+            <i class="fa-solid fa-plus me-2"></i>Add Experience
+          </button>
+        </div>
+
+        {{ experience_formset.management_form }}
+
+        {% if experience_formset.non_form_errors %}
+          <div class="alert alert-danger">{{ experience_formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div id="exp-forms" class="vstack gap-3">
+          {% for f in experience_formset %}
+            {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+            <div class="border rounded p-3">
+              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Company</label>
+                  {{ f.company }}
+                  {% if f.company.errors %}<div class="text-danger small">{{ f.company.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Role</label>
+                  {{ f.role }}
+                  {% if f.role.errors %}<div class="text-danger small">{{ f.role.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Start date</label>
+                  {{ f.start_date }}
+                  {% if f.start_date.errors %}<div class="text-danger small">{{ f.start_date.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">End date</label>
+                  {{ f.end_date }}
+                  <div class="form-text">Leave blank if this is your current role.</div>
+                  {% if f.end_date.errors %}<div class="text-danger small">{{ f.end_date.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  {{ f.description }}
+                  {% if f.description.errors %}<div class="text-danger small">{{ f.description.errors }}</div>{% endif %}
+                </div>
+
+                {% if f.DELETE %}
+                  <div class="col-12">
+                    <div class="form-check">
+                      {{ f.DELETE }}
+                      <label class="form-check-label">Delete this experience</label>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-muted">No experience entries yet. Click “Add Experience”.</div>
+          {% endfor %}
+        </div>
+
+        <template id="exp-empty-form">
+          <div class="border rounded p-3">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Company</label>
+                {{ experience_formset.empty_form.company }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Role</label>
+                {{ experience_formset.empty_form.role }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Start date</label>
+                {{ experience_formset.empty_form.start_date }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">End date</label>
+                {{ experience_formset.empty_form.end_date }}
+                <div class="form-text">Leave blank if current.</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description</label>
+                {{ experience_formset.empty_form.description }}
+              </div>
+
+              {% if experience_formset.empty_form.DELETE %}
+                <div class="col-12">
+                  <div class="form-check">
+                    {{ experience_formset.empty_form.DELETE }}
+                    <label class="form-check-label">Delete this experience</label>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- EDUCATION FORMSET -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="card-title mb-0">Education</h5>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('edu')">
+            <i class="fa-solid fa-plus me-2"></i>Add Education
+          </button>
+        </div>
+
+        {{ education_formset.management_form }}
+
+        {% if education_formset.non_form_errors %}
+          <div class="alert alert-danger">{{ education_formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div id="edu-forms" class="vstack gap-3">
+          {% for f in education_formset %}
+            {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+            <div class="border rounded p-3">
+              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Institution</label>
+                  {{ f.institution }}
+                  {% if f.institution.errors %}<div class="text-danger small">{{ f.institution.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Degree</label>
+                  {{ f.degree }}
+                  {% if f.degree.errors %}<div class="text-danger small">{{ f.degree.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-2">
+                  <label class="form-label">Graduation year</label>
+                  {{ f.graduation_year }}
+                  {% if f.graduation_year.errors %}<div class="text-danger small">{{ f.graduation_year.errors }}</div>{% endif %}
+                </div>
+
+                {% if f.DELETE %}
+                  <div class="col-12">
+                    <div class="form-check">
+                      {{ f.DELETE }}
+                      <label class="form-check-label">Delete this education</label>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-muted">No education entries yet. Click “Add Education”.</div>
+          {% endfor %}
+        </div>
+
+        <template id="edu-empty-form">
+          <div class="border rounded p-3">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Institution</label>
+                {{ education_formset.empty_form.institution }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Degree</label>
+                {{ education_formset.empty_form.degree }}
+              </div>
+              <div class="col-md-2">
+                <label class="form-label">Graduation year</label>
+                {{ education_formset.empty_form.graduation_year }}
+              </div>
+
+              {% if education_formset.empty_form.DELETE %}
+                <div class="col-12">
+                  <div class="form-check">
+                    {{ education_formset.empty_form.DELETE }}
+                    <label class="form-check-label">Delete this education</label>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- PROJECT FORMSET -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="card-title mb-0">Projects</h5>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('proj')">
+            <i class="fa-solid fa-plus me-2"></i>Add Project
+          </button>
+        </div>
+
+        {{ project_formset.management_form }}
+
+        {% if project_formset.non_form_errors %}
+          <div class="alert alert-danger">{{ project_formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div id="proj-forms" class="vstack gap-3">
+          {% for f in project_formset %}
+            {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+            <div class="border rounded p-3">
+              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Title</label>
+                  {{ f.title }}
+                  {% if f.title.errors %}<div class="text-danger small">{{ f.title.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">URL (optional)</label>
+                  {{ f.url }}
+                  {% if f.url.errors %}<div class="text-danger small">{{ f.url.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Description</label>
+                  {{ f.description }}
+                  {% if f.description.errors %}<div class="text-danger small">{{ f.description.errors }}</div>{% endif %}
+                </div>
+
+                {% if f.DELETE %}
+                  <div class="col-12">
+                    <div class="form-check">
+                      {{ f.DELETE }}
+                      <label class="form-check-label">Delete this project</label>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-muted">No projects yet. Click “Add Project”.</div>
+          {% endfor %}
+        </div>
+
+        <template id="proj-empty-form">
+          <div class="border rounded p-3">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Title</label>
+                {{ project_formset.empty_form.title }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">URL (optional)</label>
+                {{ project_formset.empty_form.url }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Description</label>
+                {{ project_formset.empty_form.description }}
+              </div>
+
+              {% if project_formset.empty_form.DELETE %}
+                <div class="col-12">
+                  <div class="form-check">
+                    {{ project_formset.empty_form.DELETE }}
+                    <label class="form-check-label">Delete this project</label>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-success">
+        <i class="fa-solid fa-floppy-disk me-2"></i>Save Changes
+      </button>
+      <a href="{% url 'accounts.profile' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  function addForm(prefix) {
+    const formsContainer = document.getElementById(prefix + '-forms');
+    const totalFormsInput = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
+    const emptyTemplate = document.getElementById(prefix + '-empty-form');
+
+    const formIndex = parseInt(totalFormsInput.value, 10);
+    const html = emptyTemplate.innerHTML.replaceAll('__prefix__', formIndex);
+
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = html;
+    formsContainer.appendChild(wrapper.firstElementChild);
+
+    totalFormsInput.value = formIndex + 1;
+  }
+</script>
+{% endblock %}

@@ -2,11 +2,13 @@ from django.shortcuts import render
 from django.contrib.auth import login as auth_login, authenticate, logout as auth_logout
 from .forms import CustomUserCreationForm, CustomErrorList
 from django.shortcuts import redirect
+from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from .models import JobSeeker, Recruiter
-from .forms import CustomUserCreationForm
+from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet
 from django.http import Http404
+
 
 @login_required
 def logout(request):
@@ -61,8 +63,59 @@ def profile(request):
     if is_recruiter:
         return render(request, 'accounts/recruiter_profile.html')
     elif is_jobseeker:
-        return render(request, 'accounts/jobseeker_profile.html')
+        profile, _ = JobSeeker.objects.get_or_create(user=request.user)
+        return render(request, 'accounts/jobseeker_profile.html', {"profile": profile})
     else:
         raise Http404("User does not belong to a valid group.")
         # TODO: handle this better, maybe redirect to home with an error message?
         # (when user is neither recruiter nor jobseeker)
+
+@login_required
+def jobseeker_profile_edit(request):
+    profile, _ = JobSeeker.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        form = JobSeekerForm(request.POST, instance=profile)
+
+        experience_formset = ExperienceFormSet(
+            request.POST, instance=profile, prefix="exp"
+        )
+        education_formset = EducationFormSet(
+            request.POST, instance=profile, prefix="edu"
+        )
+        project_formset = ProjectFormSet(
+            request.POST, instance=profile, prefix="proj"
+        )
+
+        if (
+            form.is_valid()
+            and experience_formset.is_valid()
+            and education_formset.is_valid()
+            and project_formset.is_valid()
+        ):
+            with transaction.atomic():
+                form.save()
+                experience_formset.save()
+                education_formset.save()
+                project_formset.save()
+
+            return redirect("accounts.profile")
+
+    else:
+        form = JobSeekerForm(instance=profile)
+
+        experience_formset = ExperienceFormSet(instance=profile, prefix="exp")
+        education_formset = EducationFormSet(instance=profile, prefix="edu")
+        project_formset = ProjectFormSet(instance=profile, prefix="proj")
+
+    return render(
+        request,
+        "accounts/jobseeker_profile_edit.html",
+        {
+            "form": form,
+            "profile": profile,
+            "experience_formset": experience_formset,
+            "education_formset": education_formset,
+            "project_formset": project_formset,
+        },
+    )
