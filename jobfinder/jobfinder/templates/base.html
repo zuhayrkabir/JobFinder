@@ -20,35 +20,32 @@
 
     <!-- NAVBAR -->
     <header class="navbar">
-      <div class="nav-container">
+  <div class="navbar-container">
 
-        <!-- Left -->
-        <div class="nav-left">
-          <a href="{% url 'home.index' %}" class="brand">
-            <span class="brand-text">BuzzMatch</span>
-          </a>
+    <!-- LEFT -->
+    <div class="navbar-left">
+      <a href="/" class="brand">
+        <img src="{% static 'img/logo.png' %}" class="brand-logo" alt="Logo">
+        <span class="brand-name">BuzzMatch</span>
+      </a>
+    </div>
 
-          <nav class="nav-links">
-            <a href="{% url 'home.index' %}" class="nav-link">Home</a>
-            <!-- placeholder -->
-          </nav>
-        </div>
+    <!-- RIGHT -->
+    <div class="navbar-right">
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts.profile' %}" class="nav-link">Profile</a>
+        <a href="{% url 'accounts.logout' %}" class="nav-link">Logout</a>
+      {% else %}
+        <a href="{% url 'home.index' %}" class="nav-link">View Jobs</a>
+        <a href="{% url 'accounts.login' %}" class="nav-link">Login</a>
+        <a href="{% url 'accounts.signup' %}" class="nav-button">Sign Up</a>
+      {% endif %}
+    </div>
 
-        <!-- Right -->
-        <div class="nav-right">
-          {% if user.is_authenticated %}
-            <a class="nav-link" href="{% url 'accounts.profile' %}">Profile</a>
-            <a class="nav-link" href="{% url 'accounts.logout' %}">
-              Logout{% if user.email %} ({{ user.email }}){% endif %}
-            </a>
-          {% else %}
-            <a class="nav-link" href="{% url 'accounts.login' %}">Login</a>
-            <a class="nav-link btn" href="{% url 'accounts.signup' %}">Sign Up</a>
-          {% endif %}
-        </div>
+  </div>
+</header>
 
-      </div>
-    </header>
+
 
     <!-- PAGE CONTENT -->
     <main class="content">
