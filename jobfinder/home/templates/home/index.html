@@ -1,7 +1,25 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
 {% block content %}
-<div class="hero-cta">
-  <a href="#" class="btn-get-started">Get Started</a>
-</div>
-{% endblock content %}
+
+<section class="hero-section">
+  <div class="hero-content">
+    <h1><span id="typing-text"></span><span class="typing-cursor">|</span></h1>
+
+    <p>Connecting talent with the right companies.</p>
+
+    <div class="hero-buttons">
+      <a href="/jobs/" class="btn-gradient">
+        Browse Jobs
+      </a>
+
+      {% if not user.is_authenticated %}
+      <a href="{% url 'accounts.signup' %}" class="btn-accent">
+        Create Account
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
