@@ -14,7 +14,6 @@ from django.http import Http404
 def logout(request):
     auth_logout(request)
     return redirect('home.index')
-
 def login(request):
     template_data = {}
     template_data['title'] = 'Login'
