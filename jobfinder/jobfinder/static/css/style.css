@@ -379,3 +379,239 @@ body {
   font-size: 12px;
   color: #6b7280;
 }
+
+
+
+
+/* ===== Logo Ticker ===== */
+.logo-ticker {
+  padding: 28px 16px;
+}
+
+.ticker-title {
+  text-align: center;
+  font-weight: 600;
+  margin-bottom: 14px;
+  opacity: 0.9;
+}
+
+.ticker {
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.ticker-track {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  padding: 14px;
+  animation: tickerMove 18s linear infinite;
+}
+
+.ticker-item {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #f9fafb;
+}
+
+@keyframes tickerMove {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Pause on hover (nice touch) */
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+/* ===== Testimonials ===== */
+.testimonials {
+  padding: 40px 16px 10px;
+}
+
+.section-header {
+  max-width: 900px;
+  margin: 0 auto 18px;
+  text-align: center;
+}
+
+.section-header h2 {
+  margin: 0 0 6px;
+  font-size: 28px;
+}
+
+.section-header p {
+  margin: 0;
+  opacity: 0.8;
+}
+
+.testimonial-slider {
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.slides {
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+  scroll-behavior: smooth;
+  padding: 10px 8px 18px;
+}
+
+.t-card {
+  flex: 0 0 320px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 18px;
+  background: #fff;
+}
+
+.t-quote {
+  margin: 0 0 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.t-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.t-name {
+  font-weight: 700;
+}
+
+.t-role {
+  opacity: 0.7;
+  font-size: 13px;
+}
+
+.slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.slider-btn.left { left: -8px; }
+.slider-btn.right { right: -8px; }
+
+.slider-btn:hover {
+  background: #f3f4f6;
+}
+
+@media (max-width: 768px) {
+  .t-card { flex-basis: 260px; }
+  .slider-btn.left { left: 6px; }
+  .slider-btn.right { right: 6px; }
+}
+
+
+/* ================= TRUST SECTION (LOGOS) ================= */
+
+.hero-trust {
+  margin-top: 120px; /* much lower than Create Account button */
+  display: flex;
+  justify-content: center;
+}
+
+.trust-box {
+  width: min(600px, 92vw);
+  border: 2px solid rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.08);
+  border-radius: 16px;
+  padding: 18px 16px;
+}
+
+.trust-label {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 14px;
+  font-family: "Poppins", sans-serif;
+}
+
+.ticker-wrapper {
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+.ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 10px;            /* closer spacing */
+  width: max-content;
+  animation: scrollTicker 22s linear infinite;
+}
+
+.logo-pill {
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(17, 17, 17, 0.08);
+  border-radius: 999px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.logo-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.10);
+}
+
+.company-logo {
+  height: 26px;        /* uniform height */
+  width: auto;
+  display: block;
+
+  /* “pro” look: subtle grayscale until hover */
+  filter: grayscale(100%);
+  opacity: 0.9;
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.logo-pill:hover .company-logo {
+  filter: grayscale(0%);
+  opacity: 1;
+}
+
+.separator {
+  color: rgba(34, 197, 94, 0.8);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+}
+
+@keyframes scrollTicker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Optional: slow it down on small screens */
+@media (max-width: 768px) {
+  .ticker-track { animation-duration: 28s; }
+  .company-logo { height: 22px; }
+}
+
