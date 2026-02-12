@@ -1,126 +1,230 @@
-/* ===== Reset ===== */
-* {
-  box-sizing: border-box;
-}
+/* ===== Reset / Base ===== */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
 
-html, body {
-  height: 100%;
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-/* ===== Page Layout ===== */
 body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111;
+  background: #fff;
+}
+
+/* ===== Sticky footer layout ===== */
+.site {
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
 }
 
-/* ===== Header ===== */
-.header {
+.content {
+  flex: 1;              /* pushes footer down */
+  padding: 24px;
+}
+
+/* ===== Navbar ===== */
+.navbar {
   width: 100%;
-  background-color: #ffffff;
   border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
 }
 
-.header-container {
-  width: 100%;
-  padding: 12px 24px;
-}
+.nav-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
 
-.header-content {
   display: flex;
   align-items: center;
-  justify-content: space-between; /* pushes right side fully */
+  justify-content: space-between;
 }
 
-/* Left side */
-.header-left {
+.nav-left {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
-.logo {
-  font-weight: bold;
-  font-size: 18px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   text-decoration: none;
   color: #111;
+}
+
+.brand-logo {
+  height: 36px;
+  width: 36px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.brand-text {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 14px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .nav-link {
   text-decoration: none;
   color: #111;
-}
-
-/* Right side */
-.header-right {
-  margin-left: auto; /* HARD push to far right */
-}
-
-.header-right a {
-  text-decoration: none;
   font-weight: 500;
-  color: #111;
+  padding: 6px 8px;
+  border-radius: 6px;
 }
 
-/* ===== Main Content ===== */
-main {
-  flex: 1; /* THIS makes footer stick to bottom */
-  padding: 24px;
+.nav-link:hover {
+  background: #f3f4f6;
 }
 
-.hero-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(100vh - 200px); /* center in remaining viewport below header/footer */
-}
-
-.btn-get-started {
-  display: inline-block;
-  padding: 14px 32px;
-  font-size: 18px;
-  font-weight: 600;
-  text-decoration: none;
+/* Optional “button-style” link */
+.nav-link.btn {
+  background: #111;
   color: #fff;
-  background-color: #111;
-  border-radius: 8px;
-  transition: background-color 0.2s;
+  padding: 8px 12px;
 }
 
-.btn-get-started:hover {
-  background-color: #333;
+.nav-link.btn:hover {
+  background: #333;
 }
 
 /* ===== Footer ===== */
 .footer {
   width: 100%;
   border-top: 1px solid #e5e7eb;
-  padding: 12px 24px;
+  background: #ffffff;
 }
 
-.footer-content {
+.footer-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
+
   display: flex;
   align-items: center;
-  justify-content: space-between; /* pushes About to right */
+  justify-content: space-between;
 }
 
-.footer-about {
+.footer-right {
   text-decoration: none;
   color: #111;
   font-weight: 500;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+
+.footer-right:hover {
+  background: #f3f4f6;
 }
 
 
+/* ================= HERO SECTION ================= */
 
-.logo-image-link {
+.hero-section {
+  height: 85vh;
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
 }
 
-.logo-image {
-  height: 40px;
-  width: auto;
-  object-fit: cover;
+.hero-content h1 {
+  font-size: 48px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.hero-content p {
+  font-size: 18px;
+  color: #555;
+  margin-bottom: 30px;
+}
+
+/* ================= BUTTON CONTAINER ================= */
+
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+/* ================= GRADIENT BUTTON ================= */
+
+.btn-gradient {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  color: white;
+  border-radius: 40px;
+  background: linear-gradient(45deg, #2563eb, #9333ea);
+  background-size: 200% 200%;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* animated gradient shift */
+.btn-gradient:hover {
+  background-position: right center;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+}
+
+/* ================= ACCENT BUTTON ================= */
+
+.btn-accent {
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 40px;
+  border: 2px solid #111;
+  color: #111;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+/* hover effect */
+.btn-accent:hover {
+  background: #111;
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* ================= MOBILE ================= */
+
+@media (max-width: 768px) {
+  .hero-content h1 {
+    font-size: 34px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+
+.typing-cursor {
+  display: inline-block;
+  margin-left: 4px;
+  animation: blink 0.8s infinite;
+  font-weight: 600;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
 }
