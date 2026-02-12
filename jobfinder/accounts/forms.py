@@ -4,7 +4,7 @@ from django.utils.safestring import mark_safe
 from .models import CustomUser
 from django import forms
 from django.forms import inlineformset_factory
-from .models import JobSeeker, Experience, Education, Project
+from .models import JobSeeker, Experience, Education, Project, Recruiter
 
 class CustomErrorList(ErrorList):
     def __str__(self):
@@ -63,6 +63,13 @@ EducationFormSet = inlineformset_factory(
         "graduation_year": forms.TextInput(attrs={"class": "form-control"}),
     },
 )
+
+class RecruiterForm(forms.Form):
+    """Form for editing recruiter display info: first/last name (on User) and company (on Recruiter)."""
+    first_name = forms.CharField(max_length=150, required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
+    last_name = forms.CharField(max_length=150, required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
+    company_name = forms.CharField(max_length=255, required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
+
 
 ProjectFormSet = inlineformset_factory(
     JobSeeker,

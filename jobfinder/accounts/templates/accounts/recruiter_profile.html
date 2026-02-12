@@ -1,6 +1,40 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
+
 {% block content %}
-<div class="p-3 mt-4">
-  <p>placeholder for RECRUITER profile content</p>
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h2 class="mb-0">My Profile</h2>
+      <div class="text-muted small">Signed in as {{ request.user.email }}</div>
+    </div>
+    <a href="{% url 'accounts.recruiter_profile_edit' %}" class="btn btn-primary">
+      <i class="fa-solid fa-pen-to-square me-2"></i>Edit Profile
+    </a>
+  </div>
+
+  <!-- Recruiter Summary -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Recruiter Info</h5>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="fw-semibold">First Name</div>
+          <div class="text-muted">{{ profile.user.first_name|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="fw-semibold">Last Name</div>
+          <div class="text-muted">{{ profile.user.last_name|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="fw-semibold">Company</div>
+          <div class="text-muted">{{ profile.company_name|default:"—" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
-{% endblock content %}
+{% endblock %}

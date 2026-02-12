@@ -6,7 +6,7 @@ from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from .models import JobSeeker, Recruiter
-from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet
+from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, RecruiterForm
 from django.http import Http404
 
 
@@ -32,6 +32,7 @@ def login(request):
         else:
             auth_login(request, user)
             return redirect('home.index')
+
 def signup(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -56,12 +57,16 @@ def signup(request):
     
     return render(request, 'accounts/signup.html', {'form': form})
 
+
+
 @login_required
 def profile(request):
     is_recruiter = request.user.groups.filter(name='Recruiter').exists()
     is_jobseeker = request.user.groups.filter(name='JobSeeker').exists()
     if is_recruiter:
-        return render(request, 'accounts/recruiter_profile.html')
+        # If user is a recruiter, render the recruiter profile page
+        profile, _ = Recruiter.objects.get_or_create(user=request.user) # Fetch existing profile or create a new one for the recruiter
+        return render(request, 'accounts/recruiter_profile.html', {"profile": profile}) # Render the recruiter profile page with the profile data
     elif is_jobseeker:
         profile, _ = JobSeeker.objects.get_or_create(user=request.user)
         return render(request, 'accounts/jobseeker_profile.html', {"profile": profile})
@@ -118,4 +123,35 @@ def jobseeker_profile_edit(request):
             "education_formset": education_formset,
             "project_formset": project_formset,
         },
+    )
+
+
+@login_required
+def recruiter_profile_edit(request):
+    if not request.user.groups.filter(name="Recruiter").exists():
+        raise Http404("Recruiter profile edit is only for recruiters.")
+    profile, _ = Recruiter.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        form = RecruiterForm(request.POST)
+        if form.is_valid():
+            request.user.first_name = form.cleaned_data["first_name"]
+            request.user.last_name = form.cleaned_data["last_name"]
+            request.user.save()
+            profile.company_name = form.cleaned_data["company_name"]
+            profile.save()
+            return redirect("accounts.profile")
+    else:
+        form = RecruiterForm(
+            initial={
+                "first_name": request.user.first_name or "",
+                "last_name": request.user.last_name or "",
+                "company_name": profile.company_name or "",
+            }
+        )
+
+    return render(
+        request,
+        "accounts/recruiter_profile_edit.html",
+        {"form": form, "profile": profile},
     )
