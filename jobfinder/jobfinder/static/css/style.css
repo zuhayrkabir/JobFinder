@@ -6,6 +6,8 @@
 /* ===== Reset / Base ===== */
 * { box-sizing: border-box; }
 
+
+
 html, body {
   height: 100%;
   margin: 0;
@@ -116,16 +118,15 @@ body {
 /* ===============================
    HERO SECTION
    =============================== */
-
 .hero-section {
-  min-height: 85vh;
+  height: 85vh;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
-  padding: 60px 20px;
+  background: transparent;
 }
+
 
 .hero-content h1 {
   font-size: 48px;
