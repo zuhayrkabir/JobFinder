@@ -1,9 +1,109 @@
-from django.shortcuts import render
+import json
+from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
 from .models import Job
+from .forms import JobForm
+from django.contrib.auth.decorators import login_required
 
 def index(request):
-    template_data = {
-        "title": "Browse Jobs",
-        "jobs": Job.objects.all(),
+    q = (request.GET.get("q") or "").strip()
+
+    jobs_qs = Job.objects.select_related("recruiter")
+
+    if q:
+        jobs_qs = jobs_qs.filter(
+            Q(title__icontains=q) |
+            Q(description__icontains=q) |
+            Q(recruiter__company_name__icontains=q)
+        )
+
+    jobs = list(jobs_qs.order_by("title"))  # or "-id" if you want newest first
+
+    # pick a default selected job (first in list)
+    selected = jobs[0] if jobs else None
+
+    # small JSON blob for click-to-expand (safe to embed)
+    jobs_payload = [
+        {
+            "id": job.id,
+            "title": job.title,
+            "company": getattr(job.recruiter, "company_name", ""),
+            "description": job.description or "",
+        }
+        for job in jobs
+    ]
+
+    context = {
+        "jobs": jobs,
+        "selected": selected,
+        "q": q,
+        "jobs_json": json.dumps(jobs_payload),
     }
-    return render(request, "jobs/index.html", {"template_data": template_data})
+    return render(request, "jobs/index.html", context)
+
+@login_required
+def post_job(request):
+
+    # make sure user is recruiter
+    if not hasattr(request.user, "recruiter_profile"):
+        return redirect("jobs_index")   # change if needed
+
+    if request.method == "POST":
+        form = JobForm(request.POST)
+        if form.is_valid():
+            job = form.save(commit=False)
+            job.recruiter = request.user.recruiter_profile
+            job.save()
+            return redirect("jobs.index")
+    else:
+        form = JobForm()
+
+    return render(request, "jobs/post_job.html", {"form": form})
+
+def _require_recruiter(user):
+    return hasattr(user, "recruiter_profile")
+
+@login_required
+def my_jobs(request):
+    if not _require_recruiter(request.user):
+        return redirect("jobs_index")
+
+    recruiter = request.user.recruiter_profile
+    jobs = Job.objects.filter(recruiter=recruiter).order_by("-id")
+
+    return render(request, "jobs/my_jobs.html", {"jobs": jobs})
+
+@login_required
+def edit_job(request, job_id):
+    if not _require_recruiter(request.user):
+        return redirect("jobs_index")
+
+    recruiter = request.user.recruiter_profile
+    job = get_object_or_404(Job, id=job_id, recruiter=recruiter)
+
+    if request.method == "POST":
+        form = JobForm(request.POST, instance=job)
+        if form.is_valid():
+            form.save()
+            return redirect("my_jobs")
+    else:
+        form = JobForm(instance=job)
+
+    return render(request, "jobs/edit_job.html", {"form": form, "job": job})
+
+@login_required
+def delete_job(request, job_id):
+    if not _require_recruiter(request.user):
+        return redirect("jobs_index")
+
+    recruiter = request.user.recruiter_profile
+    job = get_object_or_404(Job, id=job_id, recruiter=recruiter)
+
+    # must be POST to delete
+    if request.method == "POST":
+        job.delete()
+        return redirect("my_jobs")
+
+    # If someone tries GET, just bounce them back
+    return redirect("my_jobs")
+
