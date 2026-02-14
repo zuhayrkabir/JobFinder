@@ -1,7 +1,9 @@
 from django.shortcuts import render
+from .models import Job
 
 def index(request):
-    return render(request, "home/index.html", {"template_data": {"title": "Home"}})
-
-def about(request):
-    return render(request, "home/about.html", {"template_data": {"title": "About"}})
+    template_data = {
+        "title": "Browse Jobs",
+        "jobs": Job.objects.all(),
+    }
+    return render(request, "jobs/index.html", {"template_data": template_data})

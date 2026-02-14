@@ -1,11 +1,20 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<section class="hero">
-  <div class="hero-overlay">
-    <h1>Find Your Dream Job</h1>
-    <a href="#" class="btn-get-started">Get Started</a>
-  </div>
-</section>
+<div class="container py-4">
+    <div class="col">
+        {% for job in template_data.jobs %}
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ job.title }}</h5>
+                    <p class="card-text">{{ job.description }}</p>
+                    <!-- TODO: finish!!! -->
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
 
 {% endblock %}
