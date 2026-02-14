@@ -38,6 +38,8 @@ class Seeker(CustomUser):
         verbose_name = 'Job Seeker'
         verbose_name_plural = 'Job Seekers'
 
+
+#Job Seeker profile sub-categories
 class Experience(models.Model):
     seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE, related_name='experiences')
     company = models.CharField(max_length=200)
@@ -72,3 +74,4 @@ class JobRecruiter(CustomUser):
         proxy = True
         verbose_name = 'Recruiter'
         verbose_name_plural = 'Recruiters'
+

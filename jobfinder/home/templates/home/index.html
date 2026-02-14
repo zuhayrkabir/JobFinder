@@ -1,7 +1,123 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
 
 {% block content %}
-<div class="hero-cta">
-  <a href="#" class="btn-get-started">Get Started</a>
-</div>
-{% endblock content %}
+
+<section class="hero-section">
+  <div class="hero-content">
+
+    <h1 class="hero-title">
+      <span id="typing-text"></span><span class="typing-cursor">|</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Connecting talent with the right companies.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="/jobs/" class="btn-gradient">Browse Jobs</a>
+
+      {% if not user.is_authenticated %}
+        <a href="{% url 'accounts.signup' %}" class="btn-accent">Create Account</a>
+      {% endif %}
+    </div>
+
+
+    
+
+
+    <!-- Trust row / ticker -->
+    <div class="hero-trust">
+      <div class="trust-box">
+        <div class="trust-label">Trusted by students hired at</div>
+
+        <div class="ticker-wrapper" aria-label="Company logo ticker">
+          <div class="ticker-track">
+
+            <!-- SET A -->
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/google.png' %}" alt="Google" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/amazon.png' %}" alt="Amazon" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/microsoft.png' %}" alt="Microsoft" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/meta.png' %}" alt="Meta" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/apple.png' %}" alt="Apple" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/netflix.png' %}" alt="Netflix" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/airbnb.png' %}" alt="Airbnb" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/tesla.png' %}" alt="Tesla" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/spotify.png' %}" alt="Spotify" class="company-logo">
+            </div>
+
+            <!-- SET B (duplicate for seamless loop) -->
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/google.png' %}" alt="Google" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/amazon.png' %}" alt="Amazon" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/microsoft.png' %}" alt="Microsoft" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/meta.png' %}" alt="Meta" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/apple.png' %}" alt="Apple" class="company-logo">
+            </div>
+            <span class="separator">•</span>
+
+            <div class="logo-pill">
+              <img src="{% static 'img/companies/netflix.png' %}" alt="Netflix" class="company-logo">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+
+{% endblock %}
