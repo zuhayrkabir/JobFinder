@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Start a conversation</h1>
+
+{% if error %}
+  <p style="color:red;">{{ error }}</p>
+{% endif %}
+
+<form method="post" style="max-width:520px; margin-top:14px;">
+  {% csrf_token %}
+
+  <label style="display:block; margin-bottom:6px;">Choose a job seeker</label>
+  <select name="other_user" style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;">
+    <option value="">-- Select --</option>
+    {% for u in jobseekers %}
+      <option value="{{ u.id }}">{{ u.email }}</option>
+    {% endfor %}
+  </select>
+
+  <label style="display:block; margin:14px 0 6px;">First message (optional)</label>
+  <textarea name="message" rows="4"
+    style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;"
+    placeholder="Hey! I saw your profile and wanted to reach out..."></textarea>
+
+  <div style="margin-top:14px; display:flex; gap:10px;">
+    <button type="submit" class="nav-button">Start</button>
+    <a href="{% url 'messaging:inbox' %}" class="nav-link">Cancel</a>
+  </div>
+</form>
+{% endblock %}
