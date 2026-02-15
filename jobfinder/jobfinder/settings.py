@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 
 HELPFUL COMMANDS:
 to run server: python manage.py runserver
+to create an admin account: python manage.py createsuperuser
 for database migrations: python manage.py migrate
                    then: python manage.py makemigrations
 to create new app: python manage.py startapp <appname>
@@ -50,6 +51,7 @@ INSTALLED_APPS = [
     "jobs",
     "accounts",
     "applications",
+    "messaging",
 ]
 
 MIDDLEWARE = [

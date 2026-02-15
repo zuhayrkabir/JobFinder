@@ -1,7 +1,7 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block content %}
 
-<div class="container py-4">
+<!-- <div class="container py-4">
     <div class="col">
         {% for job in template_data.jobs %}
         <div class="col-md-4 mb-4">
@@ -11,12 +11,158 @@
                         <h5 class="card-title">{{ job.title }}</h5>
                     </a>
                     <p class="card-text">{{ job.description }}</p>
-                    <!-- TODO: finish!!! -->
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
+</div> -->
+
+  <!-- Search bar -->
+  <form method="get" class="mb-3">
+    <div class="input-group">
+      <input
+        type="text"
+        name="q"
+        class="form-control"
+        placeholder="Search jobs, companies, keywords..."
+        value="{{ q }}"
+      >
+      <button class="btn btn-outline-primary" type="submit">Search</button>
+    </div>
+  </form>
+
+  <div class="row g-3">
+    <!-- LEFT: Scrollable job list -->
+    <div class="col-12 col-lg-4">
+      <div class="card">
+        <div class="card-header">
+          <strong>Jobs</strong>
+          <span class="text-muted">({{ jobs|length }})</span>
+        </div>
+
+        <div class="list-group list-group-flush overflow-auto" style="max-height: calc(100vh - 260px);">
+          {% if jobs %}
+            {% for job in jobs %}
+              <button
+                type="button"
+                class="list-group-item list-group-item-action job-item {% if selected and job.id == selected.id %}active{% endif %}"
+                data-job-id="{{ job.id }}">
+                <div class="fw-semibold">{{ job.title }}</div>
+                <div class="small {% if selected and job.id == selected.id %}text-white-50{% else %}text-muted{% endif %}">
+                  {{ job.recruiter.company_name }}
+                </div>
+              </button>
+            {% endfor %}
+          {% else %}
+            <div class="p-3 text-muted">No jobs match your search.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Job detail -->
+    <div class="col-12 col-lg-8">
+      <div class="card h-100">
+        <div class="card-header">
+          <div class="d-flex flex-column">
+            <span class="h5 mb-0" id="jobTitle">
+              {% if selected %}{{ selected.title }}{% else %}Select a job{% endif %}
+            </span>
+            <span class="text-muted" id="jobCompany">
+              {% if selected %}{{ selected.recruiter.company_name }}{% endif %}
+            </span>
+          </div>
+        </div>
+
+        <div class="card-body">
+        {% if selected %}
+          <div id="jobDescription" class="text-body">
+            {{ selected.description|linebreaksbr }}
+          </div>
+          <br>
+          <div id="jobForm" class="text-body">
+            {% if request.user.seeker_profile %}
+              {% if request.user.seeker_profile.is_profile_complete %}
+              <textarea class="form-control mb-3" placeholder="Write a personalized note..."></textarea>
+              <a id="applyButton" href="{% url 'jobs.apply' job_id=selected.id %}" class="btn btn-primary">Apply</a>
+              {% else %}
+              <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% else %}
+          <span class="text-muted">Click a job on the left to see details.</span>
+        {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+<br>
+    {% if request.user.is_authenticated and request.user.recruiter_profile %}
+    <div class="d-flex justify-content-end gap-2 mb-3">
+        <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
+        <a href="{% url 'my_jobs' %}" class="btn btn-outline-primary">My Jobs</a>
+    </div>
+    {% endif %}
+    
 </div>
+
+
+<!-- Jobs JSON payload for instant click-to-expand -->
+<script id="jobsData" type="application/json">
+  {{ jobs_json|safe }}
+</script>
+
+<script>
+  (function () {
+    const dataEl = document.getElementById("jobsData");
+    if (!dataEl) return;
+
+    let jobs = [];
+    try { jobs = JSON.parse(dataEl.textContent); } catch (e) { return; }
+
+    const jobsById = new Map(jobs.map(j => [String(j.id), j]));
+
+    const titleEl = document.getElementById("jobTitle");
+    const companyEl = document.getElementById("jobCompany");
+    const descEl = document.getElementById("jobDescription");
+    const applyButton = document.getElementById("applyButton");
+
+    function setActive(button) {
+      document.querySelectorAll(".job-item.active").forEach(el => {
+        el.classList.remove("active");
+        const small = el.querySelector(".small");
+        if (small) { small.classList.remove("text-white-50"); small.classList.add("text-muted"); }
+      });
+
+      button.classList.add("active");
+      const small = button.querySelector(".small");
+      if (small) { small.classList.remove("text-muted"); small.classList.add("text-white-50"); }
+    }
+
+    function renderJob(job) {
+      titleEl.textContent = job.title || "";
+      companyEl.textContent = job.company || "";
+      // Preserve line breaks safely (no HTML injection)
+      const safe = (job.description || "").replaceAll("&", "&amp;")
+                                          .replaceAll("<", "&lt;")
+                                          .replaceAll(">", "&gt;")
+                                          .replaceAll("\n", "<br>");
+      descEl.innerHTML = safe || "<span class='text-muted'>No description.</span>";
+      applyButton.href = "{% url 'jobs.apply' job_id=0 %}".replace("/0/", `/${job.id}/`);
+    }
+
+    document.querySelectorAll(".job-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-job-id");
+        const job = jobsById.get(String(id));
+        if (!job) return;
+        setActive(btn);
+        renderJob(job);
+      });
+    });
+  })();
+</script>
 
 {% endblock %}

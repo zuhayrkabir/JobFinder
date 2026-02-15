@@ -30,6 +30,7 @@ class JobSeeker(models.Model):
     links = models.JSONField(default=dict, blank=True)
     # TODO: maybe add resume?
     
+    @property
     def is_profile_complete(self):
         return self.headline and self.skills and self.location and self.links
 
@@ -70,6 +71,7 @@ class Recruiter(models.Model):
     company_website = models.URLField(blank=True)
     company_bio = models.TextField(blank=True)
 
+    @property
     def is_profile_complete(self):
         # TODO: check first and last names?
         return self.company_name and self.company_bio and self.company_website
@@ -83,3 +85,23 @@ class JobRecruiter(CustomUser):
         verbose_name = 'Recruiter'
         verbose_name_plural = 'Recruiters'
 
+
+
+User = settings.AUTH_USER_MODEL
+
+
+class Conversation(models.Model):
+    recruiter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='recruiter_conversations')
+    candidate = models.ForeignKey(User, on_delete=models.CASCADE, related_name='candidate_conversations')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class Message(models.Model):
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="account_messages"
+    )
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)

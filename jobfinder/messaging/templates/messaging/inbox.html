@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+  <h1>Messages</h1>
+  <a href="{% url 'messaging:start_thread' %}" class="nav-button">+ New Conversation</a>
+</div>
+
+{% if threads %}
+  <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+    {% for t in threads %}
+      <a href="{% url 'messaging:thread_detail' t.thread.id %}"
+        style="padding:12px; border:1px solid #ddd; border-radius:10px; text-decoration:none;">
+        
+        <div style="font-weight:600;">
+          Conversation with {{ t.other_email }}
+        </div>
+
+        <div style="font-size:14px; opacity:0.8;">
+          Updated: {{ t.updated_at }}
+        </div>
+
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No conversations yet.</p>
+{% endif %}
+{% endblock %}
