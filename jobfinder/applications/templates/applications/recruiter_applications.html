@@ -3,6 +3,22 @@
 
 {% block content %}
 
-<p>Placeholder</p>
+<div class="container py-4">
+  <div class="col">
+    {% for application in template_data.applications %}
+    <div class="col-md-4 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="card-title mb-3">{{ application.applicant }}</h2>
+          <h3 class="card-title mb-3">{{ application.job.title }}</h3>
+          <h5 class="card-subtitle mb-3">{{ application.job.recruiter.company_name }}</h5>
+          <p class="card-text">{{ application.note }}</p>
+          <!-- TODO: finish!!! -->
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
 
 {% endblock %}

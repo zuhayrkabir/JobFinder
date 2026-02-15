@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block content %}
 
 <div class="container py-4">
@@ -66,15 +68,19 @@
             {{ selected.description|linebreaksbr }}
           </div>
           <br>
-          <div id="jobForm" class="text-body">
-            {% if request.user.seeker_profile %}
-              {% if request.user.seeker_profile.is_profile_complete %}
-              <textarea class="form-control mb-3" placeholder="Write a personalized note..."></textarea>
-              <a id="applyButton" href="{% url 'jobs.apply' job_id=selected.id %}" class="btn btn-primary">Apply</a>
-              {% else %}
-              <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+          <div class="text-body">
+            <form id="applyForm" method="post" action="{% url 'jobs.apply' job_id=selected.id %}">
+              {% csrf_token %}
+              {% if request.user.seeker_profile %}
+                {% if request.user.seeker_profile.is_profile_complete %}
+                <textarea class="form-control mb-3" name="note" required
+                placeholder="Write a personalized note..."></textarea>
+                <button type="submit" class="nav-button">Apply</button>
+                {% else %}
+                <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+                {% endif %}
               {% endif %}
-            {% endif %}
+            </form>
           </div>
         {% else %}
           <span class="text-muted">Click a job on the left to see details.</span>
@@ -112,7 +118,7 @@
     const titleEl = document.getElementById("jobTitle");
     const companyEl = document.getElementById("jobCompany");
     const descEl = document.getElementById("jobDescription");
-    const applyButton = document.getElementById("applyButton");
+    const applyForm = document.getElementById("applyForm");
 
     function setActive(button) {
       document.querySelectorAll(".job-item.active").forEach(el => {
@@ -135,7 +141,7 @@
                                           .replaceAll(">", "&gt;")
                                           .replaceAll("\n", "<br>");
       descEl.innerHTML = safe || "<span class='text-muted'>No description.</span>";
-      applyButton.href = "{% url 'jobs.apply' job_id=0 %}".replace("/0/", `/${job.id}/`);
+      applyForm.action = "{% url 'jobs.apply' job_id=0 %}".replace("/0", `/${job.id}`);
     }
 
     document.querySelectorAll(".job-item").forEach(btn => {
