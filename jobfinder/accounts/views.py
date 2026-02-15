@@ -1,19 +1,19 @@
 from django.shortcuts import render
 from django.contrib.auth import login as auth_login, authenticate, logout as auth_logout
-from .forms import CustomUserCreationForm, CustomErrorList
 from django.shortcuts import redirect
 from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
-from .models import JobSeeker, Recruiter
-from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, RecruiterForm
 from django.http import Http404
 
+from .models import JobSeeker, Recruiter
+from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, RecruiterForm
 
 @login_required
 def logout(request):
     auth_logout(request)
     return redirect('home.index')
+
 def login(request):
     template_data = {}
     template_data['title'] = 'Login'
@@ -56,8 +56,6 @@ def signup(request):
     
     return render(request, 'accounts/signup.html', {'form': form})
 
-
-
 @login_required
 def profile(request):
     is_recruiter = request.user.groups.filter(name='Recruiter').exists()
@@ -70,7 +68,7 @@ def profile(request):
         profile, _ = JobSeeker.objects.get_or_create(user=request.user)
         return render(request, 'accounts/jobseeker_profile.html', {"profile": profile})
     else:
-        raise Http404("User does not belong to a valid group.")
+        raise Http404("User is neither a Recruiter nor a JobSeeker.")
         # TODO: handle this better, maybe redirect to home with an error message?
         # (when user is neither recruiter nor jobseeker)
 

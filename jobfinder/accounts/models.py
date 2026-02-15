@@ -75,3 +75,23 @@ class JobRecruiter(CustomUser):
         verbose_name = 'Recruiter'
         verbose_name_plural = 'Recruiters'
 
+
+
+User = settings.AUTH_USER_MODEL
+
+
+class Conversation(models.Model):
+    recruiter = models.ForeignKey(User, on_delete=models.CASCADE, related_name='recruiter_conversations')
+    candidate = models.ForeignKey(User, on_delete=models.CASCADE, related_name='candidate_conversations')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+class Message(models.Model):
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="account_messages"
+    )
+    content = models.TextField()
+    timestamp = models.DateTimeField(auto_now_add=True)
+    is_read = models.BooleanField(default=False)
