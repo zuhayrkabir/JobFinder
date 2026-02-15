@@ -1,4 +1,5 @@
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.password_validation import validate_password
 from django.forms.utils import ErrorList
 from django.utils.safestring import mark_safe
 from .models import CustomUser
@@ -63,6 +64,59 @@ EducationFormSet = inlineformset_factory(
         "graduation_year": forms.TextInput(attrs={"class": "form-control"}),
     },
 )
+
+class AddJobSeekerForm(forms.Form):
+    """Same as signup: email + password (required). Optional profile fields. Creates user + group + JobSeeker."""
+    email = forms.EmailField(required=True, label="Email")
+    password1 = forms.CharField(required=True, widget=forms.PasswordInput(), label="Password")
+    password2 = forms.CharField(required=True, widget=forms.PasswordInput(), label="Password confirmation")
+    headline = forms.CharField(max_length=255, required=False)
+    location = forms.CharField(max_length=100, required=False)
+    skills = forms.CharField(widget=forms.Textarea(attrs={"rows": 4}), required=False)
+    links = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False, label="Links (JSON)")
+
+    def clean_email(self):
+        email = self.cleaned_data.get("email")
+        if email and CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("A user with that email already exists.")
+        return email
+
+    def clean(self):
+        super().clean()
+        password1 = self.cleaned_data.get("password1")
+        password2 = self.cleaned_data.get("password2")
+        if password1 and password2:
+            if password1 != password2:
+                raise forms.ValidationError({"password2": "The two password fields didn't match."})
+            validate_password(password1)
+        return self.cleaned_data
+
+
+class AddRecruiterForm(forms.Form):
+    """Same as signup: email + password (required). Optional profile fields. Creates user + group + Recruiter."""
+    email = forms.EmailField(required=True, label="Email")
+    password1 = forms.CharField(required=True, widget=forms.PasswordInput(), label="Password")
+    password2 = forms.CharField(required=True, widget=forms.PasswordInput(), label="Password confirmation")
+    first_name = forms.CharField(max_length=150, required=False, label="First Name")
+    last_name = forms.CharField(max_length=150, required=False, label="Last Name")
+    company_name = forms.CharField(max_length=255, required=False, label="Company")
+
+    def clean_email(self):
+        email = self.cleaned_data.get("email")
+        if email and CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("A user with that email already exists.")
+        return email
+
+    def clean(self):
+        super().clean()
+        password1 = self.cleaned_data.get("password1")
+        password2 = self.cleaned_data.get("password2")
+        if password1 and password2:
+            if password1 != password2:
+                raise forms.ValidationError({"password2": "The two password fields didn't match."})
+            validate_password(password1)
+        return self.cleaned_data
+
 
 class RecruiterForm(forms.Form):
     """Form for editing recruiter display info: first/last name (on User) and company (on Recruiter)."""

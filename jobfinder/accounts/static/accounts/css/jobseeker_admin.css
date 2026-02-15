@@ -1,0 +1,35 @@
+/* Keep JobSeeker inline editing readable without horizontal scroll.
+   IMPORTANT: don't use table-layout: fixed (it can cause column overlap). */
+
+/* Experience inline: make Description narrower so Delete fits on-screen */
+#content-main .inline-group[id^="experience"] td.field-description textarea {
+  width: 22rem;
+  max-width: 22rem;
+  min-height: 3em;
+  box-sizing: border-box;
+}
+
+/* Experience inline: give key inputs sensible widths (prevents overlap) */
+#content-main .inline-group[id^="experience"] td.field-company input,
+#content-main .inline-group[id^="experience"] td.field-role input {
+  width: 14rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+#content-main .inline-group[id^="experience"] td.field-start_date input,
+#content-main .inline-group[id^="experience"] td.field-end_date input {
+  width: 10rem;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Delete column: align header with checkbox */
+#content-main .inline-group[id^="experience"] th:last-child,
+#content-main .inline-group[id^="experience"] td.delete {
+  vertical-align: top;
+}
+
+#content-main .inline-group[id^="experience"] td.delete {
+  padding-top: 0.45rem;
+}
