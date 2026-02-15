@@ -615,3 +615,89 @@ body {
   .company-logo { height: 22px; }
 }
 
+
+
+
+/* ===== Start Thread Layout ===== */
+
+.thread-layout {
+  display: flex;
+  gap: 40px;
+  margin-top: 40px;
+  align-items: flex-start;
+}
+
+/* 40% LEFT */
+.thread-left {
+  flex: 0 0 40%;
+  max-width: 40%;
+}
+
+/* 60% RIGHT */
+.thread-right {
+  flex: 0 0 60%;
+  max-width: 60%;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+/* Form Styling */
+.thread-left select,
+.thread-left textarea {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.thread-left textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Mobile */
+@media (max-width: 900px) {
+  .thread-layout {
+    flex-direction: column;
+  }
+
+  .thread-left,
+  .thread-right {
+    flex: 1;
+    max-width: 100%;
+  }
+}
+
+
+/* ================= Conversation Layout ================= */
+
+.conversation-layout {
+  display: grid;
+  grid-template-columns: 42% 60px 42%;
+  width: 100%;
+  min-height: 75vh;
+  padding: 30px 0;
+}
+
+/* LEFT SIDE */
+.conversation-left {
+  padding: 0 40px;
+}
+
+/* RIGHT SIDE */
+.conversation-right {
+  padding: 0 40px;
+  justify-self: end;   /* pushes entire panel to right */
+  width: 100%;
+}
+
+/* CENTER GRADIENT BAR */
+.conversation-divider {
+  width: 100%;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #2563eb, #9333ea);
+  box-shadow: 0 0 40px rgba(147, 51, 234, 0.25);
+}
