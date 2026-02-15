@@ -3,6 +3,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from .models import Job
 from .forms import JobForm
+from accounts.models import JobSeeker, Recruiter
 from django.contrib.auth.decorators import login_required
 
 def index(request):
@@ -40,6 +41,9 @@ def index(request):
         "jobs_json": json.dumps(jobs_payload),
     }
     return render(request, "jobs/index.html", context)
+
+def apply(request, job_id):
+    return redirect("applications.index")
 
 @login_required
 def post_job(request):
