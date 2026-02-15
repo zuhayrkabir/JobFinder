@@ -23,6 +23,10 @@ class Thread(models.Model):
     def other_user(self, me):
         return self.user2 if me == self.user1 else self.user1
 
+    def touch(self):
+        self.updated_at = timezone.now()
+        self.save(update_fields=["updated_at"])
+
     @staticmethod
     def normalize_pair(a, b):
         """
@@ -32,20 +36,20 @@ class Thread(models.Model):
 
 
 class Message(models.Model):
-    thread = models.ForeignKey(Thread, related_name="messages", on_delete=models.CASCADE)
-    sender = models.ForeignKey(
-    User,
-    on_delete=models.CASCADE,
-    related_name="sent_messages"
-)
-
+    thread = models.ForeignKey(Thread, on_delete=models.CASCADE, related_name="messages")
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="messaging_messages")
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         self.thread.updated_at = timezone.now()
         self.thread.save()
+
+
+    def touch(self):
+        self.save(update_fields=["updated_at"])
 
 
 
