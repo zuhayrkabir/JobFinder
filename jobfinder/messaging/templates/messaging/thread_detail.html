@@ -1,28 +1,136 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Conversation</h1>
 
-<div style="margin:12px 0 18px; padding:12px; border:1px solid #ddd; border-radius:10px;">
-  {% for m in messages %}
-    <div style="margin-bottom:10px;">
-      <div style="font-weight:600;">
-        {{ m.sender.email }}
-        <span style="font-weight:400; opacity:0.7; font-size:12px;">• {{ m.created_at }}</span>
+<div style="
+  display:flex;
+  justify-content:center;
+  padding: 10px 0;
+">
+  <div style="
+    width: min(900px, 100%);
+    border:1px solid #ddd;
+    border-radius:14px;
+    overflow:hidden;
+    background:#f6f6f6;
+    display:flex;
+    flex-direction:column;
+    height: 78vh;
+  ">
+
+    <!-- HEADER -->
+    <div style="
+      padding:14px 16px;
+      background:white;
+      border-bottom:1px solid #e6e6e6;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    ">
+      <div style="display:flex; flex-direction:column;">
+        <div style="font-weight:700;">
+          {% if other_email %}{{ other_email }}{% else %}Conversation{% endif %}
+        </div>
+        <div style="font-size:13px; opacity:.7;">
+          Thread #{{ thread.id }}
+        </div>
       </div>
-      <div>{{ m.body }}</div>
+
+      <a href="{% url 'messaging:inbox' %}" class="nav-link" style="text-decoration:none;">← Back</a>
     </div>
-  {% empty %}
-    <p>No messages yet.</p>
-  {% endfor %}
+
+    <!-- CHAT BODY -->
+    <div id="chat-body" style="
+      flex:1;
+      padding: 14px 14px;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      background: linear-gradient(180deg, rgba(120,50,200,0.08), rgba(120,50,200,0.02));
+    ">
+      {% for m in messages %}
+        {% if m.sender_id == user.id %}
+          <!-- ME (right) -->
+          <div style="display:flex; justify-content:flex-end;">
+            <div style="
+              max-width: 72%;
+              background:rgb(192, 241, 192);
+              border:1px solid rgba(0,0,0,.06);
+              padding:10px 12px;
+              border-radius:14px 14px 4px 14px;
+              box-shadow: 0 1px 1px rgba(0,0,0,.04);
+            ">
+              <div style="white-space:pre-wrap;">{{ m.content }}</div>
+              <div style="margin-top:6px; font-size:12px; opacity:.6; text-align:right;">
+                {{ m.created_at|date:"M d, g:i A" }}
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <!-- THEM (left) -->
+          <div style="display:flex; justify-content:flex-start;">
+            <div style="
+              max-width: 72%;
+              background:#ffffff;
+              border:1px solid rgba(0,0,0,.06);
+              padding:10px 12px;
+              border-radius:14px 14px 14px 4px;
+              box-shadow: 0 1px 1px rgba(0,0,0,.04);
+            ">
+              <div style="white-space:pre-wrap;">{{ m.content }}</div>
+              <div style="margin-top:6px; font-size:12px; opacity:.6;">
+                {{ m.created_at|date:"M d, g:i A" }}
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% empty %}
+        <div style="opacity:.7; text-align:center; margin-top:40px;">
+          No messages yet. Say hi 👋
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- INPUT (sticky bottom) -->
+    <form method="post" style="
+      background:white;
+      border-top:1px solid #e6e6e6;
+      padding: 10px;
+      display:flex;
+      gap:10px;
+      align-items:flex-end;
+    ">
+      {% csrf_token %}
+      <textarea
+        name="body"
+        rows="1"
+        placeholder="Type a message..."
+        style="
+          flex:1;
+          resize:none;
+          padding:10px 12px;
+          border-radius:12px;
+          border:1px solid #ddd;
+          outline:none;
+          min-height:42px;
+          max-height:120px;
+        "
+        oninput="this.style.height='auto'; this.style.height=(this.scrollHeight)+'px';"
+      ></textarea>
+
+      <button type="submit" class="nav-button" style="white-space:nowrap;">
+        Send
+      </button>
+    </form>
+
+  </div>
 </div>
 
-<form method="post" style="max-width:680px;">
-  {% csrf_token %}
-  <textarea name="body" rows="3"
-    style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;"
-    placeholder="Type a message..."></textarea>
-  <div style="margin-top:10px;">
-    <button type="submit" class="nav-button">Send</button>
-  </div>
-</form>
+<script>
+  // auto-scroll to bottom on load
+  const chat = document.getElementById("chat-body");
+  if (chat) chat.scrollTop = chat.scrollHeight;
+</script>
+
 {% endblock %}
