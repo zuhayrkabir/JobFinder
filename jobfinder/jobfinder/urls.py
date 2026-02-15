@@ -26,6 +26,8 @@ urlpatterns = [
     path('', include('home.urls')),
     path('jobs/', include('jobs.urls')),
     path('accounts/', include('accounts.urls')),
+    path('applications/', include('applications.urls')),
+    path("messages/", include("messaging.urls")),
 ]
 
 urlpatterns += static(settings.MEDIA_URL,

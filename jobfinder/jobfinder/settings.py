@@ -8,6 +8,13 @@ https://docs.djangoproject.com/en/5.0/topics/settings/
 
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.0/ref/settings/
+
+HELPFUL COMMANDS:
+to run server: python manage.py runserver
+for database migrations: python manage.py migrate
+                   then: python manage.py makemigrations
+to create new app: python manage.py startapp <appname>
+                 then, register it below in this file
 """
 
 import os
@@ -42,6 +49,8 @@ INSTALLED_APPS = [
     "home",
     "jobs",
     "accounts",
+    "applications",
+    "messaging",
 ]
 
 MIDDLEWARE = [

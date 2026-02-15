@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Conversation</h1>
+
+<div style="margin:12px 0 18px; padding:12px; border:1px solid #ddd; border-radius:10px;">
+  {% for m in messages %}
+    <div style="margin-bottom:10px;">
+      <div style="font-weight:600;">
+        {{ m.sender.email }}
+        <span style="font-weight:400; opacity:0.7; font-size:12px;">• {{ m.created_at }}</span>
+      </div>
+      <div>{{ m.body }}</div>
+    </div>
+  {% empty %}
+    <p>No messages yet.</p>
+  {% endfor %}
+</div>
+
+<form method="post" style="max-width:680px;">
+  {% csrf_token %}
+  <textarea name="body" rows="3"
+    style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;"
+    placeholder="Type a message..."></textarea>
+  <div style="margin-top:10px;">
+    <button type="submit" class="nav-button">Send</button>
+  </div>
+</form>
+{% endblock %}
