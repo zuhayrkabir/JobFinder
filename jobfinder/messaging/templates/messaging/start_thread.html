@@ -10,12 +10,23 @@
   {% csrf_token %}
 
   <label style="display:block; margin-bottom:6px;">Choose a job seeker</label>
-  <select name="other_user" style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;">
-    <option value="">-- Select --</option>
-    {% for u in jobseekers %}
-      <option value="{{ u.id }}">{{ u.email }}</option>
+  <select name="other_user" class="form-select" required>
+  <option value="" disabled selected>
+    Click to view job seekers
+  </option>
+    {% for user in jobseekers %}
+        <option value="{{ user.id }}">
+            {{ user.email }} —
+            {% if user.seeker_profile %}
+                {{ user.seeker_profile.headline|default:"No headline" }}
+            {% else %}
+                No seeker profile
+            {% endif %}
+            </option>
     {% endfor %}
-  </select>
+    </select>
+
+
 
   <label style="display:block; margin:14px 0 6px;">First message (optional)</label>
   <textarea name="message" rows="4"

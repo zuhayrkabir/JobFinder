@@ -35,8 +35,12 @@ def inbox(request):
 
 @login_required
 def start_thread(request):
-    # Get all job seekers (Group = "JobSeeker")
-    jobseekers = User.objects.filter(groups__name="JobSeeker").exclude(id=request.user.id).order_by("email")
+    jobseekers = (
+        User.objects.filter(groups__name="JobSeeker")
+        .select_related("seeker_profile")
+        .exclude(id=request.user.id)
+        .order_by("email")
+    )
 
     if request.method == "POST":
         other_user_id = request.POST.get("other_user")
@@ -50,7 +54,6 @@ def start_thread(request):
 
         other = get_object_or_404(User, id=other_user_id)
 
-        # Find existing thread (either order)
         thread = Thread.objects.filter(
             Q(user1=request.user, user2=other) | Q(user1=other, user2=request.user)
         ).first()
@@ -58,10 +61,8 @@ def start_thread(request):
         if thread is None:
             thread = Thread.objects.create(user1=request.user, user2=other)
 
-        # Optional: create first message immediately
         if first_message:
             Message.objects.create(thread=thread, sender=request.user, body=first_message)
-            thread.touch()  # if you have updated_at logic (see model note below)
 
         return redirect("messaging:thread_detail", thread_id=thread.id)
 
