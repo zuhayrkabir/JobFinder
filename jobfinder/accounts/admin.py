@@ -31,11 +31,11 @@ class ProjectInline(admin.TabularInline):
     extra = 1
     fields = ("title", "description", "url")
 
-@admin.register(JobSeeker)
-class JobSeekerAdmin(admin.ModelAdmin):
-    list_display = ("id", "user")
-    search_fields = ("user__email", "user__username")
-    inlines = [ExperienceInline, EducationInline, ProjectInline]
+# @admin.register(JobSeeker)
+# class JobSeekerAdmin(admin.ModelAdmin):
+#     list_display = ("id", "user")
+#     search_fields = ("user__email", "user__username")
+#     inlines = [ExperienceInline, EducationInline, ProjectInline]
 
 
         

@@ -7,7 +7,9 @@
         <div class="col-md-4 mb-4">
             <div class="card">
                 <div class="card-body">
-                    <h5 class="card-title">{{ job.title }}</h5>
+                    <a href="{% url 'jobs.show' id=job.id %}" class="stretched-link">
+                        <h5 class="card-title">{{ job.title }}</h5>
+                    </a>
                     <p class="card-text">{{ job.description }}</p>
                     <!-- TODO: finish!!! -->
                 </div>
