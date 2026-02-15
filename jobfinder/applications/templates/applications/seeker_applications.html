@@ -1,4 +1,6 @@
 {% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
 
 <div class="container py-4">
@@ -7,8 +9,9 @@
     <div class="col-md-4 mb-4">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title">{{ application.job.title }}</h5>
-          <p class="card-text">{{ application.job.description }}</p>
+          <h3 class="card-title mb-3">{{ application.job.title }}</h3>
+          <h5 class="card-subtitle mb-3">{{ application.job.recruiter.company_name }}</h5>
+          <p class="card-text">{{ application.note }}</p>
           <!-- TODO: finish!!! -->
         </div>
       </div>
