@@ -1,6 +1,7 @@
 import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
+from requests import request
 from .models import Job
 from .forms import JobForm
 from accounts.models import JobSeeker, Recruiter
@@ -34,7 +35,7 @@ def index(request):
         }
         for job in jobs
     ]
-
+    
     context = {
         "jobs": jobs,
         "selected": selected,
@@ -46,6 +47,11 @@ def index(request):
 @login_required
 def apply(request, job_id):
     if request.method == "POST" and request.POST["note"] != "":
+        if Application.objects.filter(applicant__user=request.user, job__id=job_id).exists():
+            # if the user has already applied, stay on the same page but display a popup error
+            # TODO: maybe a way to update application?
+            return redirect("applications.duplicate")
+        
         application = Application()
         application.applicant = request.user.seeker_profile # TODO: what if a recruiter applies?
         application.job = get_object_or_404(Job, id=job_id)
