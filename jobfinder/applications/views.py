@@ -19,3 +19,7 @@ def applications(request):
         return render(request, 'applications/recruiter_applications.html', {"template_data": template_data})
     
     raise Http404(f"User {request.user} is not a JobSeeker or Recruiter.")
+
+@login_required
+def duplicate(request):
+    return render(request, "applications/duplicate.html")

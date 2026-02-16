@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container py-4">
+  <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    You have already applied to this job.
+  </div>
+  <button type="button" class="nav-button" onclick="history.back()">Back</button>
+</div>
+
+{% endblock content %}

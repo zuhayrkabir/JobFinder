@@ -72,12 +72,12 @@
             <form id="applyForm" method="post" action="{% url 'jobs.apply' job_id=selected.id %}">
               {% csrf_token %}
               {% if request.user.seeker_profile %}
-                {% if request.user.seeker_profile.is_profile_complete %}
+                {% if not request.user.seeker_profile.is_profile_complete %}
+                <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+                {% else %}
                 <textarea class="form-control mb-3" name="note" required
                 placeholder="Write a personalized note..."></textarea>
                 <button type="submit" class="nav-button">Apply</button>
-                {% else %}
-                <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
                 {% endif %}
               {% endif %}
             </form>
