@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width:1200px; margin:0 auto; padding:10px 0;">
+  <div style="display:flex; gap:16px; align-items:flex-start;">
+
+    <!-- LEFT FILTERS (sticky) -->
+    <div style="
+      width:320px;
+      position:sticky;
+      top:14px;
+      align-self:flex-start;
+    ">
+      <div style="
+        border:1px solid #ddd;
+        border-radius:12px;
+        background:white;
+        padding:14px;
+      ">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <h2 style="margin:0; font-size:18px;">Filters</h2>
+          <a href="{% url 'candidates_index' %}" class="nav-link" style="text-decoration:none;">Clear</a>
+        </div>
+
+        <form method="get" style="margin-top:12px; display:flex; flex-direction:column; gap:12px;">
+
+          <!-- Location -->
+          <div>
+            <label style="display:block; font-size:13px; margin-bottom:6px;">Location</label>
+            <select name="location" class="form-select">
+              <option value="">All locations</option>
+              {% for loc in locations %}
+                <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>
+                  {{ loc }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Skill -->
+          <div>
+            <label style="display:block; font-size:13px; margin-bottom:6px;">Skill</label>
+            <select name="skill" class="form-select">
+              <option value="">All skills</option>
+              {% for s in popular_skills %}
+                <option value="{{ s }}" {% if selected_skill == s %}selected{% endif %}>
+                  {{ s }}
+                </option>
+              {% endfor %}
+            </select>
+            <div style="margin-top:6px; font-size:12px; opacity:.7;">
+              Tip: this is MVP (skills are free-text). Later we’ll normalize skills.
+            </div>
+          </div>
+
+          <!-- Project keyword -->
+          <div>
+            <label style="display:block; font-size:13px; margin-bottom:6px;">Project keyword</label>
+            <input
+              type="text"
+              name="project"
+              value="{{ selected_project }}"
+              placeholder="e.g. robotics, ML, kinect..."
+              style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;"
+            />
+          </div>
+
+          <button type="submit" class="nav-button" style="width:100%;">
+            Apply filters
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT RESULTS -->
+    <div style="flex:1; min-width:0;">
+
+      <!-- Header row -->
+      <div style="
+        border:1px solid #ddd;
+        border-radius:12px;
+        background:white;
+        padding:14px;
+        margin-bottom:12px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:12px;
+      ">
+        <div>
+          <h1 style="margin:0; font-size:20px;">Candidates</h1>
+          <div style="font-size:13px; opacity:.7; margin-top:4px;">
+            Showing {{ candidates|length }} result{{ candidates|length|pluralize }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        {% for c in candidates %}
+          <div style="
+            border:1px solid #ddd;
+            border-radius:12px;
+            background:white;
+            padding:14px;
+            display:flex;
+            gap:14px;
+            align-items:flex-start;
+          ">
+            <!-- Avatar circle -->
+            <div style="
+              width:48px; height:48px;
+              border-radius:50%;
+              background: linear-gradient(135deg, rgba(120,50,200,0.25), rgba(120,50,200,0.05));
+              border:1px solid rgba(120,50,200,0.2);
+              flex:0 0 auto;
+            "></div>
+
+            <!-- Main info -->
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ c.user.email }}
+              </div>
+              <div style="opacity:.8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {{ c.headline|default:"No headline" }}
+              </div>
+
+              <div style="margin-top:10px; font-size:14px; display:flex; flex-wrap:wrap; gap:10px; opacity:.9;">
+                <div><strong>Location:</strong> {{ c.location|default:"—" }}</div>
+              </div>
+
+              <div style="margin-top:10px; font-size:14px;">
+                <div style="opacity:.8;"><strong>Skills:</strong></div>
+                <div style="margin-top:4px; opacity:.9;">
+                  {{ c.skills|default:"—" }}
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+                <!-- If you already have a user profile page, link it here -->
+                <a class="nav-link" style="text-decoration:none;" href="{% url 'accounts.profile' %}?user_id={{ c.user.id }}">
+                  View profile
+                </a>
+
+                <!-- Later: message -->
+                <!-- <a class="nav-button" style="text-decoration:none;" href="{% url 'messaging:start_thread' %}?user_id={{ c.user.id }}">
+                  Message
+                </a> -->
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div style="border:1px solid #ddd; border-radius:12px; background:white; padding:16px; opacity:.8;">
+            No candidates found. Try clearing filters.
+          </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
