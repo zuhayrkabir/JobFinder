@@ -152,3 +152,65 @@ def recruiter_profile_edit(request):
         "accounts/recruiter_profile_edit.html",
         {"form": form, "profile": profile},
     )
+
+
+
+
+from django.shortcuts import render
+from django.db.models import Q
+from accounts.models import JobSeeker
+
+def candidates_index(request):
+    # GET params
+    location = request.GET.get("location", "").strip()
+    skill = request.GET.get("skill", "").strip()
+    project = request.GET.get("project", "").strip()
+
+    # base queryset
+    qs = (
+        JobSeeker.objects
+        .select_related("user")
+        .prefetch_related("projects")
+    )
+
+    # filters
+    if location:
+        qs = qs.filter(location__icontains=location)
+
+    if skill:
+        qs = qs.filter(skills__icontains=skill)
+
+    if project:
+        qs = qs.filter(
+            Q(projects__title__icontains=project) |
+            Q(projects__description__icontains=project)
+        )
+
+    qs = qs.distinct()
+
+    # dropdown options (MVP)
+    # locations: unique non-empty locations
+    locations = (
+        JobSeeker.objects
+        .exclude(location__isnull=True)
+        .exclude(location__exact="")
+        .values_list("location", flat=True)
+        .distinct()
+        .order_by("location")
+    )
+
+    # skills dropdown (MVP approach):
+    # since skills is TextField, we can’t reliably normalize.
+    # For MVP, do a simple “popular skills” list or keep skill as text input.
+    popular_skills = ["Python", "Java", "C++", "React", "Django", "SQL"]
+
+    return render(request, "accounts/candidates_index.html", {
+        "candidates": qs,
+        "locations": locations,
+        "popular_skills": popular_skills,
+
+        # keep selections so UI stays “sticky”
+        "selected_location": location,
+        "selected_skill": skill,
+        "selected_project": project,
+    })
