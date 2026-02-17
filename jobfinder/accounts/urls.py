@@ -11,4 +11,5 @@ urlpatterns = [
     path('login', views.login, name='accounts.login'),
     path('logout', views.logout, name='accounts.logout'),
     path("candidates/", views.candidates_index, name="candidates_index"),
+    path("candidate/<int:user_id>/", views.candidate_profile, name="candidate_profile"),
 ]

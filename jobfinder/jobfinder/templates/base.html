@@ -44,7 +44,7 @@
         {% if user.recruiter_profile %}
           <a href="{% url 'candidates_index' %}" class="nav-link">Candidates</a>
         {% endif %}
-
+        <a href="{% url 'messaging:inbox' %}" class="nav-link">Messages</a>
         <a href="{% url 'accounts.profile' %}" class="nav-link">Profile</a>
         <a href="{% url 'applications.index' %}" class="nav-link">Applications</a>
         <a href="{% url 'accounts.logout' %}" class="nav-link">Logout ({{ user.email }})</a>

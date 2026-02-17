@@ -214,3 +214,31 @@ def candidates_index(request):
         "selected_skill": skill,
         "selected_project": project,
     })
+
+
+
+from django.shortcuts import get_object_or_404, render
+from .models import JobSeeker
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+def candidate_profile(request, user_id):
+    user = get_object_or_404(User, id=user_id, seeker_profile__isnull=False)
+
+    seeker = (
+        JobSeeker.objects
+        .prefetch_related("experiences", "education", "projects")
+        .get(user=user)
+    )
+
+    return render(request, "accounts/candidate_profile.html", {
+        "candidate": user,
+        "seeker": seeker,
+    })
+
+
+from django.db.models import Q
+from .models import JobSeeker
+from django.contrib.auth.decorators import login_required
+
