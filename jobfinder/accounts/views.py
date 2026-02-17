@@ -1,6 +1,9 @@
 from django.shortcuts import render
 from django.contrib.auth import login as auth_login, authenticate, logout as auth_logout
 from django.shortcuts import redirect
+from django.urls import reverse
+from .models import CandidateFilter
+from django.http import HttpResponseForbidden
 from django.db import transaction
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
@@ -199,6 +202,11 @@ def candidates_index(request):
         .order_by("location")
     )
 
+    saved_filters = []
+    recruiter = Recruiter.objects.filter(user=request.user).first()
+    if recruiter:
+        saved_filters = CandidateFilter.objects.filter(recruiter=recruiter).order_by("-created_at")
+
     # skills dropdown (MVP approach):
     # since skills is TextField, we can’t reliably normalize.
     # For MVP, do a simple “popular skills” list or keep skill as text input.
@@ -213,6 +221,7 @@ def candidates_index(request):
         "selected_location": location,
         "selected_skill": skill,
         "selected_project": project,
+        "saved_filters": saved_filters,
     })
 
 
@@ -242,3 +251,41 @@ from django.db.models import Q
 from .models import JobSeeker
 from django.contrib.auth.decorators import login_required
 
+@login_required
+def save_candidate_filter(request):
+    if request.method != "POST":
+        return HttpResponseForbidden("POST only")
+
+    # Make sure the user is a recruiter
+    try:
+        recruiter = request.user.recruiter
+    except Exception:
+        recruiter = Recruiter.objects.filter(user=request.user).first()
+        if recruiter is None:
+            return HttpResponseForbidden("Recruiter only")
+
+    location = (request.POST.get("location") or "").strip()
+    skill = (request.POST.get("skill") or "").strip()
+    project = (request.POST.get("project") or "").strip()
+
+    CandidateFilter.objects.get_or_create(
+        recruiter=recruiter,
+        location=location,
+        skill=skill,
+        project=project,
+    )
+
+    # redirect back to candidates page with the same filters applied
+    return redirect(f"{reverse('candidates_index')}?location={location}&skill={skill}&project={project}")
+
+@login_required
+def apply_candidate_filter(request, filter_id):
+    cf = get_object_or_404(CandidateFilter, id=filter_id)
+
+    recruiter = Recruiter.objects.filter(user=request.user).first()
+    if not recruiter or cf.recruiter_id != recruiter.id:
+        return HttpResponseForbidden("Not allowed")
+
+    return redirect(
+        f"{reverse('candidates_index')}?location={cf.location}&skill={cf.skill}&project={cf.project}"
+    )
