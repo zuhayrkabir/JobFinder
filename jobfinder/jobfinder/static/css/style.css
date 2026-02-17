@@ -609,7 +609,7 @@ body {
   to   { transform: translateX(-50%); }
 }
 
-/* Optional: slow it down on small screens */
+/* slow it down on small screens */
 @media (max-width: 768px) {
   .ticker-track { animation-duration: 28s; }
   .company-logo { height: 22px; }

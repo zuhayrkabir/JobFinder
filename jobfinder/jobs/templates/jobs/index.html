@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 
+<!-- for dollar commas -->
+{% load humanize %}
+
 {% block content %}
 
 <div class="container py-4">
@@ -9,13 +12,37 @@
   <form method="get" class="mb-3">
     <div class="input-group">
       <input
-        type="text"
-        name="q"
-        class="form-control"
-        placeholder="Search jobs, companies, keywords..."
-        value="{{ q }}"
+      type="text"
+      name="q"
+      class="form-control"
+      placeholder="Search jobs, companies, keywords..."
+      value="{{ q }}"
       >
       <button class="btn btn-outline-primary" type="submit">Search</button>
+    </div>
+    
+    <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+      Filter
+    </button>
+    <div class="collapse" id="collapseFilter">
+      <div class="card card-body">
+        <label for="search_filter">Search by</label>
+        <div class="form-check" id="search_filter">
+          <input class="form-check-input" type="checkbox" name="filter_title" id="filterTitle" checked>
+          <label class="form-check-label" for="filterTitle">Job Title</label>
+          <br>
+          <input class="form-check-input" type="checkbox" name="filter_skills" id="filterSkills" checked>
+          <label class="form-check-label" for="filterSkills">Skills</label>
+          <br>
+          <input class="form-check-input" type="checkbox" name="filter_location" id="filterLocation" checked>
+          <label class="form-check-label" for="filterLocation">Location</label>
+        </div>
+        <label for="form_visa">Visa Sponsorship</label>
+        <div class="form-check" id="form_visa">
+          <input class="form-check-input" type="checkbox" name="filter_visa" id="filterVisa" checked>
+          <label class="form-check-label" for="filterVisa">Available</label>
+        </div>
+      </div> <!-- /dropdown -->
     </div>
   </form>
 
@@ -66,6 +93,21 @@
         {% if selected %}
           <div id="jobDescription" class="text-body">
             {{ selected.description|linebreaksbr }}
+          </div>
+          <div class="mt-3">
+            <strong>Skills:</strong> <span id="jobSkills">{{ selected.skills|linebreaksbr }}</span>
+          </div>
+          <div>
+            <strong>Location:</strong> <span id="jobLocation">{{ selected.location }}</span>
+          </div>
+          <div>
+            <strong>Salary:</strong> $<span id="jobSalary">{{ selected.salary|intcomma }}</span>
+          </div>
+          <div>
+            <strong>Remote Work:</strong> <span id="jobRemote">{{ selected.remote|yesno:"Yes,No" }}</span>
+          </div>
+          <div>
+            <strong>Visa Sponsorship:</strong> <span id="jobVisa">{{ selected.visa_sponsorship|yesno:"Yes,No" }}</span>
           </div>
           <br>
           <div class="text-body">
@@ -118,6 +160,11 @@
     const titleEl = document.getElementById("jobTitle");
     const companyEl = document.getElementById("jobCompany");
     const descEl = document.getElementById("jobDescription");
+    const skillsEl = document.getElementById("jobSkills");
+    const locationEl = document.getElementById("jobLocation");
+    const salaryEl = document.getElementById("jobSalary");
+    const remoteEl = document.getElementById("jobRemote");
+    const visaEl = document.getElementById("jobVisa");
     const applyForm = document.getElementById("applyForm");
 
     function setActive(button) {
@@ -132,15 +179,25 @@
       if (small) { small.classList.remove("text-muted"); small.classList.add("text-white-50"); }
     }
 
+    // Preserve line breaks / HTML injection sanitize
+    function sanitizeHTML(str) {
+      return str.replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll("\n", "<br>");
+    }
+
     function renderJob(job) {
       titleEl.textContent = job.title || "";
       companyEl.textContent = job.company || "";
-      // Preserve line breaks safely (no HTML injection)
-      const safe = (job.description || "").replaceAll("&", "&amp;")
-                                          .replaceAll("<", "&lt;")
-                                          .replaceAll(">", "&gt;")
-                                          .replaceAll("\n", "<br>");
-      descEl.innerHTML = safe || "<span class='text-muted'>No description.</span>";
+      // const save = sanitizeHTML(job.description || "");
+      // descEl.innerHTML = safe || "<span class='text-muted'>No description.</span>";
+      descEl.innerHTML = sanitizeHTML(job.description || "");
+      skillsEl.innerHTML = sanitizeHTML(job.skills || "");
+      locationEl.innerHTML = sanitizeHTML(job.location || "");
+      salaryEl.innerHTML = `${(job.salary || 0).toLocaleString()}`;
+      remoteEl.innerHTML = job.remote ? "Yes" : "No";
+      visaEl.innerHTML = job.visa_sponsorship ? "Yes" : "No";
       applyForm.action = "{% url 'jobs.apply' job_id=0 %}".replace("/0", `/${job.id}`);
     }
 

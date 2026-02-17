@@ -5,6 +5,11 @@ class Job(models.Model):
     recruiter = models.ForeignKey('accounts.Recruiter', on_delete=models.CASCADE)
     # company is referenced through recruiter, so not adding it here
     description = models.TextField()
+    skills = models.TextField(blank=True)
+    location = models.TextField(blank=True)
+    salary = models.IntegerField(default=0)
+    remote = models.BooleanField(default=False)
+    visa_sponsorship = models.BooleanField(default=False)
     # picture?
     
     def __str__(self):
