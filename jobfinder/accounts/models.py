@@ -105,3 +105,16 @@ class Message(models.Model):
     content = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
     is_read = models.BooleanField(default=False)
+
+class CandidateFilter(models.Model):
+    recruiter = models.ForeignKey(Recruiter, on_delete=models.CASCADE, related_name="saved_candidate_filters")
+
+    # store the same filter inputs as your GET params
+    location = models.CharField(max_length=255, blank=True, default="")
+    skill = models.CharField(max_length=255, blank=True, default="")
+    project = models.CharField(max_length=255, blank=True, default="")
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Filter for {self.recruiter} ({self.location}, {self.skill}, {self.project})"

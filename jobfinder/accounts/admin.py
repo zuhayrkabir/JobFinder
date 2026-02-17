@@ -6,11 +6,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.shortcuts import redirect
 from django.urls import reverse
-
+from .models import CandidateFilter
 from .forms import AddJobSeekerForm, AddRecruiterForm
 from .models import JobSeeker, Recruiter, Experience, Education, Project
 
 User = get_user_model()
+
+
 
 
 # -------- JobSeeker: add = signup flow (email + password, optional profile); edit = profile form --------
@@ -214,3 +216,5 @@ class RecruiterProfileAdmin(admin.ModelAdmin):
 
     user_email.short_description = "Email"
     user_email.admin_order_field = "user__email"
+
+admin.site.register(CandidateFilter)
