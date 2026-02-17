@@ -5,13 +5,21 @@ from .models import Application
 
 @login_required
 def applications(request):
-    if request.user.groups.filter(name='JobSeeker').exists():
+    
+    if hasattr(request.user, "seeker_profile"):
         template_data = {
             "applications": Application.objects.filter(applicant__user=request.user),
         }
-        print(request.user.email)
-        print(template_data["applications"])
         return render(request, 'applications/seeker_applications.html', {"template_data": template_data})
-    elif request.user.groups.filter(name='Recruiter').exists():
-        return render(request, 'applications/recruiter_applications.html')
+    
+    elif hasattr(request.user, "recruiter_profile"):
+        template_data = {
+            "applications": Application.objects.filter(job__recruiter=request.user.recruiter_profile),
+        }
+        return render(request, 'applications/recruiter_applications.html', {"template_data": template_data})
+    
     raise Http404(f"User {request.user} is not a JobSeeker or Recruiter.")
+
+@login_required
+def duplicate(request):
+    return render(request, "applications/duplicate.html")

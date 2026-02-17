@@ -1,8 +1,11 @@
 import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
+from requests import request
 from .models import Job
 from .forms import JobForm
+from accounts.models import JobSeeker, Recruiter
+from applications.models import Application
 from django.contrib.auth.decorators import login_required
 
 def index(request):
@@ -32,7 +35,7 @@ def index(request):
         }
         for job in jobs
     ]
-
+    
     context = {
         "jobs": jobs,
         "selected": selected,
@@ -42,11 +45,28 @@ def index(request):
     return render(request, "jobs/index.html", context)
 
 @login_required
+def apply(request, job_id):
+    if request.method == "POST" and request.POST["note"] != "":
+        if Application.objects.filter(applicant__user=request.user, job__id=job_id).exists():
+            # if the user has already applied, stay on the same page but display a popup error
+            # TODO: maybe a way to update application?
+            return redirect("applications.duplicate")
+        
+        application = Application()
+        application.applicant = request.user.seeker_profile # TODO: what if a recruiter applies?
+        application.job = get_object_or_404(Job, id=job_id)
+        application.note = request.POST["note"]
+        application.save()
+        return redirect("applications.index")
+    else:
+        return redirect("jobs.index")
+
+@login_required
 def post_job(request):
 
     # make sure user is recruiter
     if not hasattr(request.user, "recruiter_profile"):
-        return redirect("jobs_index")   # change if needed
+        return redirect("jobs.index")   # change if needed
 
     if request.method == "POST":
         form = JobForm(request.POST)

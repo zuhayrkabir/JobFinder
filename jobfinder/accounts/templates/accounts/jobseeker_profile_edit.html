@@ -46,6 +46,7 @@
 
           <div class="col-12">
             <label class="form-label" for="{{ form.links.id_for_label }}">Links (JSON)</label>
+            <!-- TODO: make this not JSON -->
             {{ form.links }}
             <div class="form-text">Example: {"portfolio":"https://...", "github":"https://..."}</div>
             {% if form.links.errors %}<div class="text-danger small">{{ form.links.errors }}</div>{% endif %}

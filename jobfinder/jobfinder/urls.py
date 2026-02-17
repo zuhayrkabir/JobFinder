@@ -19,9 +19,15 @@ from django.contrib import admin
 from django.urls import include, path
 from django.conf.urls.static import static
 from django.conf import settings
+from accounts.admin_stats import export_buzzboard_stats_csv
 
 
 urlpatterns = [
+    path(
+        "admin/export-stats/",
+        admin.site.admin_view(export_buzzboard_stats_csv),
+        name="admin_export_stats",
+    ),
     path("admin/", admin.site.urls),
     path('', include('home.urls')),
     path('jobs/', include('jobs.urls')),

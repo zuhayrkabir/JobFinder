@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block content %}
 
 <div class="container py-4">
@@ -32,8 +34,7 @@
               <button
                 type="button"
                 class="list-group-item list-group-item-action job-item {% if selected and job.id == selected.id %}active{% endif %}"
-                data-job-id="{{ job.id }}"
-              >
+                data-job-id="{{ job.id }}">
                 <div class="fw-semibold">{{ job.title }}</div>
                 <div class="small {% if selected and job.id == selected.id %}text-white-50{% else %}text-muted{% endif %}">
                   {{ job.recruiter.company_name }}
@@ -62,18 +63,33 @@
         </div>
 
         <div class="card-body">
+        {% if selected %}
           <div id="jobDescription" class="text-body">
-            {% if selected %}
-              {{ selected.description|linebreaksbr }}
-            {% else %}
-              <span class="text-muted">Click a job on the left to see details.</span>
-            {% endif %}
+            {{ selected.description|linebreaksbr }}
           </div>
+          <br>
+          <div class="text-body">
+            <form id="applyForm" method="post" action="{% url 'jobs.apply' job_id=selected.id %}">
+              {% csrf_token %}
+              {% if request.user.seeker_profile %}
+                {% if not request.user.seeker_profile.is_profile_complete %}
+                <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+                {% else %}
+                <textarea class="form-control mb-3" name="note" required
+                placeholder="Write a personalized note..."></textarea>
+                <button type="submit" class="nav-button">Apply</button>
+                {% endif %}
+              {% endif %}
+            </form>
+          </div>
+        {% else %}
+          <span class="text-muted">Click a job on the left to see details.</span>
+        {% endif %}
         </div>
       </div>
     </div>
   </div>
-</br>
+<br>
     {% if request.user.is_authenticated and request.user.recruiter_profile %}
     <div class="d-flex justify-content-end gap-2 mb-3">
         <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
@@ -102,6 +118,7 @@
     const titleEl = document.getElementById("jobTitle");
     const companyEl = document.getElementById("jobCompany");
     const descEl = document.getElementById("jobDescription");
+    const applyForm = document.getElementById("applyForm");
 
     function setActive(button) {
       document.querySelectorAll(".job-item.active").forEach(el => {
@@ -124,6 +141,7 @@
                                           .replaceAll(">", "&gt;")
                                           .replaceAll("\n", "<br>");
       descEl.innerHTML = safe || "<span class='text-muted'>No description.</span>";
+      applyForm.action = "{% url 'jobs.apply' job_id=0 %}".replace("/0", `/${job.id}`);
     }
 
     document.querySelectorAll(".job-item").forEach(btn => {

@@ -28,6 +28,11 @@ class JobSeeker(models.Model):
     skills = models.TextField(blank=True)
     location = models.CharField(max_length=100, blank=True)
     links = models.JSONField(default=dict, blank=True)
+    # TODO: maybe add resume?
+    
+    @property
+    def is_profile_complete(self):
+        return self.headline and self.skills and self.location and self.links
 
     def __str__(self):
         return self.user.email
@@ -66,9 +71,14 @@ class Recruiter(models.Model):
     company_website = models.URLField(blank=True)
     company_bio = models.TextField(blank=True)
 
+    @property
+    def is_profile_complete(self):
+        # TODO: check first and last names?
+        return self.company_name and self.company_bio and self.company_website
+
     def __str__(self):
         return self.user.email
-    
+
 class JobRecruiter(CustomUser):
     class Meta:
         proxy = True

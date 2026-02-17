@@ -1,4 +1,6 @@
 {% extends 'base.html' %}
+{% load static %}
+
 {% block content %}
 
 <div class="container py-4">
@@ -7,9 +9,26 @@
     <div class="col-md-4 mb-4">
       <div class="card">
         <div class="card-body">
-          <h5 class="card-title">{{ application.job.title }}</h5>
-          <p class="card-text">{{ application.job.description }}</p>
-          <!-- TODO: finish!!! -->
+          <h3 class="card-title mb-3 d-flex justify-content-between">{{ application.job.title }}
+            <span class="btn
+              {% if application.status == 'AP' %}
+              btn-secondary
+              {% elif application.status == 'UR' %}
+              btn-warning
+              {% elif application.status == 'IN' %}
+              btn-primary
+              {% elif application.status == 'OF' %}
+              btn-success
+              {% elif application.status == 'CL' %}
+              btn-danger
+              {% else %}
+              btn-secondary
+              {% endif %}
+            ">{{ application.get_status_display }}</span>
+          </h3>
+          <h5 class="card-subtitle mb-3">{{ application.job.recruiter.company_name }}</h5>
+          <p class="card-text"><small class="text-muted">Applied on {{ application.applied_time|date:"F j, Y, g:i a" }}</small></p>
+          <p class="card-text">{{ application.note }}</p>
         </div>
       </div>
     </div>
