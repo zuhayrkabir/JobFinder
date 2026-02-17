@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div style="max-width: 760px; margin: 0 auto;">
+  <div style="border:1px solid #ddd; border-radius:12px; padding:16px;">
+    <h2 style="margin:0 0 10px;">Send Email</h2>
+
+    {% if sent %}
+      <div style="background:#e8fff1; border:1px solid #b7f0cb; padding:10px; border-radius:10px; margin-bottom:12px;">
+        Email sent.
+      </div>
+    {% endif %}
+
+    {% if smtp_not_configured %}
+      <div style="background:#fff7e6; border:1px solid #ffd18a; padding:10px; border-radius:10px; margin-bottom:12px;">
+        Email sending is not configured (currently using the console backend). Set SMTP env vars and restart the server.
+      </div>
+    {% endif %}
+
+    {% if error %}
+      <div style="background:#ffecec; border:1px solid #f3b3b3; padding:10px; border-radius:10px; margin-bottom:12px;">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="user_id" value="{{ user_id }}">
+
+      <label style="display:block; margin:10px 0 6px;">To</label>
+      <input type="email" value="{{ to_email }}" class="form-control" readonly>
+
+      <label style="display:block; margin:10px 0 6px;">Subject</label>
+      <input type="text" name="subject" class="form-control" value="{{ subject|default:'' }}" required>
+
+      <label style="display:block; margin:10px 0 6px;">Body</label>
+      <textarea name="body" rows="8" class="form-control">{{ body|default:'' }}</textarea>
+
+      <div style="margin-top:14px; display:flex; gap:10px;">
+        <button type="submit" class="nav-button">Send</button>
+        <a href="{% url 'messaging:start_thread' %}?user_id={{ user_id }}" class="nav-button" style="text-decoration:none; display:inline-flex; align-items:center;">
+          Back
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
