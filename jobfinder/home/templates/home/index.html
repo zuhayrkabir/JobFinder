@@ -3,121 +3,626 @@
 
 {% block content %}
 
-<section class="hero-section">
-  <div class="hero-content">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 
-    <h1 class="hero-title">
-      <span id="typing-text"></span><span class="typing-cursor">|</span>
+<style>
+:root {
+  --green:   #3d6b4f;
+  --green2:  #4e8663;
+  --sage:    #e8f0ea;
+  --mint:    #f2f7f3;
+  --white:   #ffffff;
+  --text:    #1c2b22;
+  --muted:   #6b7c72;
+  --border:  #e2ebe4;
+  --serif:   'Cormorant Garamond', Georgia, serif;
+  --sans:    'Plus Jakarta Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.page {
+  font-family: var(--sans);
+  background: var(--white);
+  color: var(--text);
+}
+
+/* ── HERO ─────────────────────────────────────── */
+.hero {
+  padding: 96px 80px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+}
+
+.hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--sage);
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 36px;
+  animation: fadeUp 0.6s ease both;
+}
+
+.hero-pill-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  opacity: 0.7;
+}
+
+.hero-headline {
+  font-family: var(--serif);
+  font-size: clamp(52px, 7vw, 92px);
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  margin-bottom: 28px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+
+.hero-headline em {
+  font-style: italic;
+  color: var(--green);
+}
+
+.hero-sub {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 520px;
+  margin-bottom: 44px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp 0.6s 0.3s ease both;
+  margin-bottom: 72px;
+}
+
+.btn-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: var(--green);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.2s, transform 0.15s;
+}
+
+.btn-main:hover {
+  background: var(--green2);
+  color: white;
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.btn-ghost:hover {
+  border-color: var(--green);
+  background: var(--mint);
+  color: var(--text);
+}
+
+/* ── STATS ROW ────────────────────────────────── */
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 540px;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+
+.stat {
+  flex: 1;
+  padding: 20px 16px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+
+.stat:last-child { border-right: none; }
+
+.stat-n {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--green);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.stat-l {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── TICKER ───────────────────────────────────── */
+.ticker-section {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 28px 0;
+  overflow: hidden;
+  position: relative;
+  margin-top: 80px;
+  background: var(--mint);
+}
+
+.ticker-section::before,
+.ticker-section::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ticker-section::before {
+  left: 0;
+  background: linear-gradient(90deg, var(--mint), transparent);
+}
+
+.ticker-section::after {
+  right: 0;
+  background: linear-gradient(270deg, var(--mint), transparent);
+}
+
+.ticker-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  width: max-content;
+  animation: ticker 30s linear infinite;
+}
+
+.ticker-track:hover { animation-play-state: paused; }
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.logo-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+
+.company-logo {
+  height: 20px;
+  width: auto;
+  object-fit: contain;
+  filter: saturate(0) opacity(0.45);
+  transition: filter 0.3s;
+}
+
+.logo-pill:hover .company-logo {
+  filter: saturate(0) opacity(0.75);
+}
+
+.separator { display: none; }
+
+/* ── FEATURES ─────────────────────────────────── */
+.features {
+  padding: 96px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.features-header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.features-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 14px;
+}
+
+.features-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 300;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.features-title em { font-style: italic; color: var(--green); }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.feat {
+  background: var(--white);
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: background 0.2s;
+}
+
+.feat:hover { background: var(--mint); }
+
+.feat-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: var(--sage);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.feat h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+.feat p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ── STEPS ────────────────────────────────────── */
+.steps {
+  background: var(--mint);
+  padding: 96px 80px;
+}
+
+.steps-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.steps-header {
+  margin-bottom: 56px;
+}
+
+.steps-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 14px;
+}
+
+.steps-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 300;
+  color: var(--text);
+  line-height: 1.15;
+}
+
+.steps-title em { font-style: italic; color: var(--green); }
+
+.steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 48px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-num {
+  font-family: var(--serif);
+  font-size: 48px;
+  font-weight: 300;
+  color: var(--green);
+  opacity: 0.35;
+  line-height: 1;
+}
+
+.step h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.step p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ── CTA ──────────────────────────────────────── */
+.cta {
+  padding: 96px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.cta-box {
+  background: var(--sage);
+  border-radius: 24px;
+  padding: 72px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.cta-title {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4vw, 56px);
+  font-weight: 300;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.cta-title em { font-style: italic; color: var(--green); }
+
+.cta-sub {
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 400px;
+  line-height: 1.65;
+  font-weight: 300;
+  margin-top: -12px;
+}
+
+/* ── ANIMATIONS ───────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media (max-width: 1024px) {
+  .hero        { padding: 72px 40px 64px; }
+  .features    { padding: 72px 40px; }
+  .steps       { padding: 72px 40px; }
+  .cta         { padding: 72px 40px; }
+  .cta-box     { padding: 56px 40px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .steps-row   { grid-template-columns: 1fr; gap: 32px; }
+}
+
+@media (max-width: 640px) {
+  .hero        { padding: 56px 24px 48px; }
+  .features    { padding: 56px 24px; }
+  .steps       { padding: 56px 24px; }
+  .cta         { padding: 56px 24px; }
+  .cta-box     { padding: 40px 24px; }
+  .hero-actions { flex-direction: column; width: 100%; }
+  .btn-main, .btn-ghost { width: 100%; justify-content: center; }
+  .hero-stats  { max-width: 100%; }
+}
+</style>
+
+<div class="page">
+
+  <!-- ── HERO ───────────────────────────────────── -->
+  <section class="hero">
+
+    <div class="hero-pill">
+      <span class="hero-pill-dot"></span>
+      The Student Job Platform
+    </div>
+
+    <h1 class="hero-headline">
+      Find work you'll<br>
+      actually <em>love</em>
     </h1>
 
-    <p class="hero-subtitle">
-      Connecting talent with the right companies.
+    <p class="hero-sub">
+      BuzzMatch connects students with internships and full-time roles at companies worth working for.
     </p>
 
-    <div class="hero-buttons">
-      <a href="/jobs/" class="btn-gradient">Browse Jobs</a>
-
+    <div class="hero-actions">
+      <a href="/jobs/" class="btn-main">
+        Browse Jobs
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
       {% if not user.is_authenticated %}
-        <a href="{% url 'accounts.signup' %}" class="btn-accent">Create Account</a>
+        <a href="{% url 'accounts.signup' %}" class="btn-ghost">Create Account</a>
       {% endif %}
     </div>
 
-
-    
-
-
-    <!-- Trust row / ticker -->
-    <div class="hero-trust">
-      <div class="trust-box">
-        <div class="trust-label">Trusted by students hired at</div>
-
-        <div class="ticker-wrapper" aria-label="Company logo ticker">
-          <div class="ticker-track">
-
-            <!-- SET A -->
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/google.png' %}" alt="Google" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/amazon.png' %}" alt="Amazon" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/microsoft.png' %}" alt="Microsoft" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/meta.png' %}" alt="Meta" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/apple.png' %}" alt="Apple" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/netflix.png' %}" alt="Netflix" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/airbnb.png' %}" alt="Airbnb" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/tesla.png' %}" alt="Tesla" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/spotify.png' %}" alt="Spotify" class="company-logo">
-            </div>
-
-            <!-- SET B (duplicate for seamless loop) -->
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/google.png' %}" alt="Google" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/amazon.png' %}" alt="Amazon" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/microsoft.png' %}" alt="Microsoft" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/meta.png' %}" alt="Meta" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/apple.png' %}" alt="Apple" class="company-logo">
-            </div>
-            <span class="separator">•</span>
-
-            <div class="logo-pill">
-              <img src="{% static 'img/companies/netflix.png' %}" alt="Netflix" class="company-logo">
-            </div>
-          </div>
-        </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-n">10K+</div>
+        <div class="stat-l">Open Roles</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">2.4K</div>
+        <div class="stat-l">Companies</div>
+      </div>
+      <div class="stat">
+        <div class="stat-n">98%</div>
+        <div class="stat-l">Placed</div>
       </div>
     </div>
 
+  </section>
+
+  <!-- ── TICKER ─────────────────────────────────── -->
+  <div class="ticker-section">
+    <div class="ticker-label">Trusted by students hired at</div>
+    <div class="ticker-track">
+      <div class="logo-pill"><img src="{% static 'img/companies/google.png' %}"    alt="Google"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/amazon.png' %}"    alt="Amazon"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/microsoft.png' %}" alt="Microsoft" class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/meta.png' %}"      alt="Meta"      class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/apple.png' %}"     alt="Apple"     class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/netflix.png' %}"   alt="Netflix"   class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/airbnb.png' %}"    alt="Airbnb"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/tesla.png' %}"     alt="Tesla"     class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/spotify.png' %}"   alt="Spotify"   class="company-logo"></div>
+      <!-- duplicate for seamless loop -->
+      <div class="logo-pill"><img src="{% static 'img/companies/google.png' %}"    alt="Google"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/amazon.png' %}"    alt="Amazon"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/microsoft.png' %}" alt="Microsoft" class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/meta.png' %}"      alt="Meta"      class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/apple.png' %}"     alt="Apple"     class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/netflix.png' %}"   alt="Netflix"   class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/airbnb.png' %}"    alt="Airbnb"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/tesla.png' %}"     alt="Tesla"     class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/spotify.png' %}"   alt="Spotify"   class="company-logo"></div>
+
+      <div class="logo-pill"><img src="{% static 'img/companies/google.png' %}"    alt="Google"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/amazon.png' %}"    alt="Amazon"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/microsoft.png' %}" alt="Microsoft" class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/meta.png' %}"      alt="Meta"      class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/apple.png' %}"     alt="Apple"     class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/netflix.png' %}"   alt="Netflix"   class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/airbnb.png' %}"    alt="Airbnb"    class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/tesla.png' %}"     alt="Tesla"     class="company-logo"></div>
+      <div class="logo-pill"><img src="{% static 'img/companies/spotify.png' %}"   alt="Spotify"   class="company-logo"></div>
+    </div>
   </div>
-</section>
 
+  <!-- ── FEATURES ───────────────────────────────── -->
+  <section class="features">
+    <div class="features-header">
+      <div class="features-label">Why BuzzMatch</div>
+      <h2 class="features-title">Everything you need<br>to get <em>hired</em></h2>
+    </div>
+    <div class="features-grid">
+      <div class="feat">
+        <div class="feat-icon">🎯</div>
+        <h3>Smart Matching</h3>
+        <p>AI-powered recommendations tailored to your skills, experience, and the roles you actually want.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">⚡</div>
+        <h3>One-Click Apply</h3>
+        <p>Apply to multiple positions instantly with your saved profile. No re-entering the same info twice.</p>
+      </div>
+      <div class="feat">
+        <div class="feat-icon">💬</div>
+        <h3>Direct Messaging</h3>
+        <p>Chat directly with recruiters. No middlemen, no black holes — real conversations with real people.</p>
+      </div>
+    </div>
+  </section>
 
+  <!-- ── STEPS ──────────────────────────────────── -->
+  <section class="steps">
+    <div class="steps-inner">
+      <div class="steps-header">
+        <div class="steps-label">How it works</div>
+        <h2 class="steps-title">Three steps<br>to <em>hired</em></h2>
+      </div>
+      <div class="steps-row">
+        <div class="step">
+          <div class="step-num">01</div>
+          <h3>Build your profile</h3>
+          <p>Upload your resume, add your skills and experience, and let your profile speak for itself.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">02</div>
+          <h3>Discover opportunities</h3>
+          <p>Browse thousands of vetted roles filtered by location, industry, company size, and pay.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">03</div>
+          <h3>Apply and connect</h3>
+          <p>One-click apply, message recruiters, and track every application from one dashboard.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ────────────────────────────────────── -->
+  <section class="cta">
+    <div class="cta-box">
+      <h2 class="cta-title">
+        Ready to find your<br><em>next role?</em>
+      </h2>
+      <p class="cta-sub">
+        Join thousands of students who found their dream job through BuzzMatch.
+      </p>
+      {% if user.is_authenticated %}
+        <a href="/jobs/" class="btn-main" style="font-size:16px; padding:16px 36px;">
+          Browse Jobs
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      {% else %}
+        <a href="{% url 'accounts.signup' %}" class="btn-main" style="font-size:16px; padding:16px 36px;">
+          Get Started Free
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      {% endif %}
+    </div>
+  </section>
+
+</div>
 
 {% endblock %}
