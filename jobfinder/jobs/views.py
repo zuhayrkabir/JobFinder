@@ -9,6 +9,7 @@ from applications.models import Application
 from django.contrib.auth.decorators import login_required
 
 def index(request):
+    # extract query
     q = (request.GET.get("q") or "").strip()
 
     jobs_qs = Job.objects.select_related("recruiter")
@@ -32,6 +33,11 @@ def index(request):
             "title": job.title,
             "company": getattr(job.recruiter, "company_name", ""),
             "description": job.description or "",
+            "skills": job.skills or "",
+            "location": job.location or "",
+            "salary": job.salary or 0,
+            "remote": job.remote,
+            "visa_sponsorship": job.visa_sponsorship,
         }
         for job in jobs
     ]
