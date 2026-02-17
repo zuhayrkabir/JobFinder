@@ -81,6 +81,43 @@
             Save Filter
           </button>
         </form>
+        {% if saved_filters %}
+          <div style="margin-top:12px;">
+            <label style="display:block; font-size:13px; margin-bottom:6px;">Use a past filter</label>
+
+            <form method="get" onsubmit="return false;" style="display:flex; gap:8px;">
+              <select id="pastFilterSelect" class="form-select">
+                {% for f in saved_filters %}
+                  <option value="{% url 'apply_candidate_filter' f.id %}">
+                    {{ f.created_at|date:"M j, g:i A" }} —
+                    {{ f.location|default:"Any" }} /
+                    {{ f.skill|default:"Any" }} /
+                    {{ f.project|default:"Any" }}
+                  </option>
+                {% endfor %}
+              </select>
+
+              <a id="usePastFilterBtn" class="nav-button" style="text-decoration:none; display:flex; align-items:center; justify-content:center; padding:10px 14px;">
+                Use
+              </a>
+            </form>
+          </div>
+
+          <script>
+            (function () {
+              const sel = document.getElementById("pastFilterSelect");
+              const btn = document.getElementById("usePastFilterBtn");
+              function sync() { btn.href = sel.value; }
+              sel.addEventListener("change", sync);
+              sync();
+            })();
+          </script>
+        {% else %}
+          <div style="margin-top:12px; font-size:12px; opacity:.7;">
+            No saved filters yet.
+          </div>
+        {% endif %}
+
       </div>
     </div>
 
