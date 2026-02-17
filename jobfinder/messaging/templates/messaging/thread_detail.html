@@ -1,127 +1,252 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div style="
-  display:flex;
-  justify-content:center;
-  padding: 10px 0;
-">
-  <div style="
-    width: min(900px, 100%);
-    border:1px solid #ddd;
-    border-radius:14px;
+<style>
+  .chat-shell{
+    display:flex;
+    justify-content:center;
+    padding: 14px 0;
+  }
+  .chat-card{
+    width: min(980px, 100%);
+    height: 80vh;
+    border:1px solid rgba(0,0,0,.10);
+    border-radius:18px;
     overflow:hidden;
-    background:#f6f6f6;
+    background:#fff;
     display:flex;
     flex-direction:column;
-    height: 78vh;
-  ">
+    box-shadow: 0 10px 30px rgba(0,0,0,.06);
+  }
+
+  /* HEADER */
+  .chat-header{
+    padding:14px 16px;
+    background: #ffffff;
+    border-bottom:1px solid rgba(0,0,0,.08);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .chat-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+  .avatar{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background: linear-gradient(135deg, rgba(120,50,200,0.95), rgba(170,90,255,0.95));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-weight:800;
+    letter-spacing:.5px;
+    flex:0 0 auto;
+  }
+  .chat-title-text{
+    min-width:0;
+    display:flex;
+    flex-direction:column;
+  }
+  .chat-title-text .name{
+    font-weight:800;
+    line-height:1.1;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    max-width: 520px;
+  }
+  .chat-title-text .sub{
+    font-size:13px;
+    opacity:.7;
+    margin-top:3px;
+  }
+  .back-link{
+    text-decoration:none;
+    font-weight:600;
+    opacity:.8;
+  }
+  .back-link:hover{ opacity:1; }
+
+  /* BODY */
+  .chat-body{
+    flex:1;
+    padding: 16px;
+    overflow-y:auto;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(120,50,200,0.12), transparent 40%),
+      radial-gradient(circle at 80% 0%, rgba(170,90,255,0.10), transparent 45%),
+      #f7f7fb;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .day-sep{
+    align-self:center;
+    font-size:12px;
+    opacity:.65;
+    background: rgba(255,255,255,.8);
+    border:1px solid rgba(0,0,0,.06);
+    padding:6px 10px;
+    border-radius:999px;
+    margin: 6px 0 2px;
+  }
+
+  /* BUBBLES */
+  .row{
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+  }
+  .row.me{ justify-content:flex-end; }
+  .row.them{ justify-content:flex-start; }
+
+  .bubble{
+    max-width: 72%;
+    padding:10px 12px;
+    border-radius:16px;
+    border:1px solid rgba(0,0,0,.06);
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    position:relative;
+    animation: pop .12s ease-out;
+  }
+  @keyframes pop {
+    from { transform: scale(.98); opacity:.6; }
+    to { transform: scale(1); opacity:1; }
+  }
+
+  .bubble.me{
+    background: #dcf8c6;
+    border-radius:16px 16px 6px 16px;
+  }
+  .bubble.them{
+    background: #ffffff;
+    border-radius:16px 16px 16px 6px;
+  }
+
+  .bubble .text{
+    white-space:pre-wrap;
+    line-height:1.35;
+    font-size:14.5px;
+  }
+  .bubble .meta{
+    margin-top:6px;
+    font-size:12px;
+    opacity:.6;
+    display:flex;
+    justify-content:flex-end;
+    gap:8px;
+  }
+  .bubble.them .meta{
+    justify-content:flex-start;
+  }
+
+  /* INPUT */
+  .chat-input{
+    background:#fff;
+    border-top:1px solid rgba(0,0,0,.08);
+    padding: 10px;
+    display:flex;
+    gap:10px;
+    align-items:flex-end;
+  }
+  .chat-input textarea{
+    flex:1;
+    resize:none;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid rgba(0,0,0,.15);
+    outline:none;
+    min-height:44px;
+    max-height:140px;
+    font-size:14.5px;
+  }
+  .chat-input textarea:focus{
+    border-color: rgba(120,50,200,.6);
+    box-shadow: 0 0 0 3px rgba(120,50,200,.12);
+  }
+
+  .send-btn{
+    border:none;
+    padding: 11px 16px;
+    border-radius:14px;
+    font-weight:700;
+    color:white;
+    cursor:pointer;
+    background: linear-gradient(135deg, rgba(120,50,200,0.95), rgba(170,90,255,0.95));
+    box-shadow: 0 8px 18px rgba(120,50,200,.18);
+    transition: transform .06s ease, opacity .12s ease;
+    white-space:nowrap;
+  }
+  .send-btn:hover{ opacity:.95; }
+  .send-btn:active{ transform: translateY(1px); }
+
+  /* Empty state */
+  .empty{
+    opacity:.7;
+    text-align:center;
+    margin-top:50px;
+  }
+</style>
+
+<div class="chat-shell">
+  <div class="chat-card">
 
     <!-- HEADER -->
-    <div style="
-      padding:14px 16px;
-      background:white;
-      border-bottom:1px solid #e6e6e6;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-    ">
-      <div style="display:flex; flex-direction:column;">
-        <div style="font-weight:700;">
-          {% if other_email %}{{ other_email }}{% else %}Conversation{% endif %}
+    <div class="chat-header">
+      <div class="chat-title">
+        <div class="avatar">
+          {% if other_email %}{{ other_email|slice:":1"|upper }}{% else %}?{% endif %}
         </div>
-        <div style="font-size:13px; opacity:.7;">
-          Thread #{{ thread.id }}
+        <div class="chat-title-text">
+          <div class="name">
+            {% if other_email %}{{ other_email }}{% else %}Conversation{% endif %}
+          </div>
+          <div class="sub">Thread #{{ thread.id }}</div>
         </div>
       </div>
 
-      <a href="{% url 'messaging:inbox' %}" class="nav-link" style="text-decoration:none;">← Back</a>
+      <a href="{% url 'messaging:inbox' %}" class="back-link">← Back</a>
     </div>
 
     <!-- CHAT BODY -->
-    <div id="chat-body" style="
-      flex:1;
-      padding: 14px 14px;
-      overflow-y:auto;
-      display:flex;
-      flex-direction:column;
-      gap:10px;
-      background: linear-gradient(180deg, rgba(120,50,200,0.08), rgba(120,50,200,0.02));
-    ">
+    <div id="chat-body" class="chat-body">
       {% for m in messages %}
         {% if m.sender_id == user.id %}
-          <!-- ME (right) -->
-          <div style="display:flex; justify-content:flex-end;">
-            <div style="
-              max-width: 72%;
-              background:rgb(192, 241, 192);
-              border:1px solid rgba(0,0,0,.06);
-              padding:10px 12px;
-              border-radius:14px 14px 4px 14px;
-              box-shadow: 0 1px 1px rgba(0,0,0,.04);
-            ">
-              <div style="white-space:pre-wrap;">{{ m.content }}</div>
-              <div style="margin-top:6px; font-size:12px; opacity:.6; text-align:right;">
-                {{ m.created_at|date:"M d, g:i A" }}
-              </div>
+          <div class="row me">
+            <div class="bubble me">
+              <div class="text">{{ m.content }}</div>
+              <div class="meta">{{ m.created_at|date:"M d, g:i A" }}</div>
             </div>
           </div>
         {% else %}
-          <!-- THEM (left) -->
-          <div style="display:flex; justify-content:flex-start;">
-            <div style="
-              max-width: 72%;
-              background:#ffffff;
-              border:1px solid rgba(0,0,0,.06);
-              padding:10px 12px;
-              border-radius:14px 14px 14px 4px;
-              box-shadow: 0 1px 1px rgba(0,0,0,.04);
-            ">
-              <div style="white-space:pre-wrap;">{{ m.content }}</div>
-              <div style="margin-top:6px; font-size:12px; opacity:.6;">
-                {{ m.created_at|date:"M d, g:i A" }}
-              </div>
+          <div class="row them">
+            <div class="bubble them">
+              <div class="text">{{ m.content }}</div>
+              <div class="meta">{{ m.created_at|date:"M d, g:i A" }}</div>
             </div>
           </div>
         {% endif %}
       {% empty %}
-        <div style="opacity:.7; text-align:center; margin-top:40px;">
-          No messages yet. Say hi 👋
-        </div>
+        <div class="empty">No messages yet. Say hi 👋</div>
       {% endfor %}
     </div>
 
-    <!-- INPUT (sticky bottom) -->
-    <form method="post" style="
-      background:white;
-      border-top:1px solid #e6e6e6;
-      padding: 10px;
-      display:flex;
-      gap:10px;
-      align-items:flex-end;
-    ">
+    <!-- INPUT -->
+    <form method="post" class="chat-input">
       {% csrf_token %}
       <textarea
         name="body"
         rows="1"
         placeholder="Type a message..."
-        style="
-          flex:1;
-          resize:none;
-          padding:10px 12px;
-          border-radius:12px;
-          border:1px solid #ddd;
-          outline:none;
-          min-height:42px;
-          max-height:120px;
-        "
         oninput="this.style.height='auto'; this.style.height=(this.scrollHeight)+'px';"
       ></textarea>
-
-      <button type="submit" class="nav-button" style="white-space:nowrap;">
-        Send
-      </button>
+      <button type="submit" class="send-btn">Send</button>
     </form>
 
   </div>
