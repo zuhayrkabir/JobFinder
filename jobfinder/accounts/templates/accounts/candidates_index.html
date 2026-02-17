@@ -69,6 +69,18 @@
             Apply filters
           </button>
         </form>
+
+        <!-- Save Filter (POST) -->
+        <form method="post" action="{% url 'save_candidate_filter' %}" style="margin-top:10px;">
+          {% csrf_token %}
+          <input type="hidden" name="location" value="{{ request.GET.location|default_if_none:'' }}">
+          <input type="hidden" name="skill" value="{{ request.GET.skill|default_if_none:'' }}">
+          <input type="hidden" name="project" value="{{ request.GET.project|default_if_none:'' }}">
+
+          <button type="submit" class="nav-button" style="width:100%;">
+            Save Filter
+          </button>
+        </form>
       </div>
     </div>
 
