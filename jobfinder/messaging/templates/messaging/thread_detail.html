@@ -92,6 +92,16 @@
       {% endfor %}
     </div>
 
+    <div id="chat" style="display:flex; flex-direction:column; gap:10px;">
+    {% for m in messages %}
+      <div class="bubble {% if m.sender_id == request.user.id %}me{% else %}them{% endif %}">
+        <div class="bubble-text">{{ m.content }}</div>
+        <div class="bubble-meta">{{ m.created_at }}</div>
+      </div>
+    {% endfor %}
+  </div>
+
+
     <!-- INPUT (sticky bottom) -->
     <form method="post" style="
       background:white;
@@ -133,4 +143,8 @@
   if (chat) chat.scrollTop = chat.scrollHeight;
 </script>
 
+
+
 {% endblock %}
+
+

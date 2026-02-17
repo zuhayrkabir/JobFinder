@@ -4,6 +4,10 @@ from django.contrib.auth.models import Group
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from accounts.models import JobSeeker
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
+from django.utils.dateparse import parse_datetime
+
 
 
 from .models import Thread, Message

@@ -8,3 +8,4 @@ urlpatterns = [
     path("start/", views.start_thread, name="start_thread"),
     path("<int:thread_id>/", views.thread_detail, name="thread_detail"),
 ]
+
