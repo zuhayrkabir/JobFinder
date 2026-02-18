@@ -149,9 +149,19 @@ def compose_email(request):
 
     jobseeker_user = get_object_or_404(User, id=user_id, seeker_profile__isnull=False)
 
+    recruiter_first = (request.user.first_name or "").strip()
+    recruiter_last = (request.user.last_name or "").strip()
+    recruiter_full_name = (f"{recruiter_first} {recruiter_last}").strip() or request.user.email
+    header_prefill = (
+        "Do not reply to this email address\n"
+        f"From: {recruiter_full_name}\n"
+        f"Reply email address: {request.user.email}\n\n"
+    )
+
     if request.method == "POST":
         subject = (request.POST.get("subject") or "").strip()
-        body = (request.POST.get("body") or "").strip()
+        message_text = (request.POST.get("message") or "").strip()
+        full_body = f"{header_prefill}{message_text}".rstrip() + "\n"
 
         # Basic validation: subject/body can be empty? Subject required is typical; body can be empty.
         if not subject:
@@ -162,7 +172,8 @@ def compose_email(request):
                     "to_email": jobseeker_user.email,
                     "user_id": jobseeker_user.id,
                     "subject": subject,
-                    "body": body,
+                    "header": header_prefill,
+                    "message": message_text,
                     "error": "Subject is required.",
                     "smtp_not_configured": settings.EMAIL_BACKEND.endswith("console.EmailBackend"),
                 },
@@ -176,7 +187,8 @@ def compose_email(request):
                     "to_email": jobseeker_user.email,
                     "user_id": jobseeker_user.id,
                     "subject": subject,
-                    "body": body,
+                    "header": header_prefill,
+                    "message": message_text,
                     "error": "Email is not configured to send yet. Set EMAIL_HOST / EMAIL_HOST_USER / EMAIL_HOST_PASSWORD and restart the server.",
                     "smtp_not_configured": True,
                 },
@@ -185,7 +197,7 @@ def compose_email(request):
         try:
             msg = EmailMessage(
                 subject=subject,
-                body=body,
+                body=full_body,
                 # Gmail SMTP typically requires the From address to match the authenticated account.
                 # We use DEFAULT_FROM_EMAIL (SMTP account) and set Reply-To to the recruiter.
                 from_email=settings.DEFAULT_FROM_EMAIL,
@@ -201,7 +213,8 @@ def compose_email(request):
                     "to_email": jobseeker_user.email,
                     "user_id": jobseeker_user.id,
                     "subject": subject,
-                    "body": body,
+                    "header": header_prefill,
+                    "message": message_text,
                     "error": f"Failed to send email: {e}",
                     "smtp_not_configured": settings.EMAIL_BACKEND.endswith("console.EmailBackend"),
                 },
@@ -215,6 +228,8 @@ def compose_email(request):
                 "user_id": jobseeker_user.id,
                 "sent": True,
                 "smtp_not_configured": False,
+                "header": header_prefill,
+                "message": "",
             },
         )
 
@@ -224,6 +239,8 @@ def compose_email(request):
         {
             "to_email": jobseeker_user.email,
             "user_id": jobseeker_user.id,
+            "header": header_prefill,
+            "message": "",
             "smtp_not_configured": settings.EMAIL_BACKEND.endswith("console.EmailBackend"),
         },
     )

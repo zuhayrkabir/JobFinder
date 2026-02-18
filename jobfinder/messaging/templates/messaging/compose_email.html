@@ -34,7 +34,11 @@
       <input type="text" name="subject" class="form-control" value="{{ subject|default:'' }}" required>
 
       <label style="display:block; margin:10px 0 6px;">Body</label>
-      <textarea name="body" rows="8" class="form-control">{{ body|default:'' }}</textarea>
+      <textarea rows="4" class="form-control" readonly style="background:#f8f9fa; white-space:pre-wrap;">{{ header|default:'' }}</textarea>
+      <div style="margin-top:8px; font-size:12px; opacity:.7;">
+        Add your message below (the header above is automatically included and cannot be edited).
+      </div>
+      <textarea name="message" rows="8" class="form-control" style="margin-top:8px;">{{ message|default:'' }}</textarea>
 
       <div style="margin-top:14px; display:flex; gap:10px;">
         <button type="submit" class="nav-button">Send</button>

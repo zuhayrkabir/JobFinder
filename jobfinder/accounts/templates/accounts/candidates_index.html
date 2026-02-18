@@ -65,6 +65,22 @@
             />
           </div>
 
+          <!-- Recommendation -->
+          <div>
+            <label style="display:block; font-size:13px; margin-bottom:6px;">Recommendation</label>
+            <select name="recommendation" class="form-select">
+              <option value="">None</option>
+              {% for j in jobs %}
+                <option value="{{ j.id }}" {% if selected_recommendation|stringformat:"s" == j.id|stringformat:"s" %}selected{% endif %}>
+                  {{ j.title }}
+                </option>
+              {% endfor %}
+            </select>
+            <div style="margin-top:6px; font-size:12px; opacity:.7;">
+              Select one of your job postings to see the top 3 matches by skills.
+            </div>
+          </div>
+
           <button type="submit" class="nav-button" style="width:100%;">
             Apply filters
           </button>
@@ -169,6 +185,11 @@
             <div style="flex:1; min-width:0;">
               <div style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 {{ c.user.email }}
+                {% if selected_job %}
+                  <span style="font-weight:600; font-size:12px; opacity:.7; margin-left:8px;">
+                    Match score: {{ c.match_score|default:"0" }}
+                  </span>
+                {% endif %}
               </div>
               <div style="opacity:.8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 {{ c.headline|default:"No headline" }}
