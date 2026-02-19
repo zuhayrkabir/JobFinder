@@ -68,6 +68,7 @@ def index(request):
             "salary": job.salary or 0,
             "remote": job.remote,
             "visa_sponsorship": job.visa_sponsorship,
+            "already_applied": request.user.is_authenticated and Application.objects.filter(applicant__user=request.user, job=job).exists(),
         }
         for job in jobs
     ]
@@ -75,6 +76,7 @@ def index(request):
     context = {
         "jobs": jobs,
         "selected": selected,
+        "selected_applied": jobs_payload[0]["already_applied"] if selected else False,
         "searchQuery": searchQuery,
         "jobs_json": json.dumps(jobs_payload),
         "filter_title": filter_title,

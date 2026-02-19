@@ -41,7 +41,7 @@
           <label class="form-check-label" for="filterLocation">Location</label>
         </div>
         <label for="form_salary">Salary</label>
-        <!-- Is below width responsive? -->
+        <!-- TODO Is below width responsive? -->
         <div class="input-group mb-3 w-50" id="form_salary">
           <input type="number" class="form-control" name="min_salary" placeholder="from" value="{{ request.GET.min_salary }}">
           <input type="number" class="form-control" name="max_salary" placeholder="to" value="{{ request.GET.max_salary }}">
@@ -133,11 +133,12 @@
               {% if request.user.seeker_profile %}
                 {% if not request.user.seeker_profile.is_profile_complete %}
                 <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
-                {% else %}
-                <textarea class="form-control mb-3" name="note" required
-                placeholder="Write a personalized note..."></textarea>
-                <button type="submit" class="nav-button">Apply</button>
+                {% elif selected_applied %}
+                <p id="alreadyAppliedMessage" class="text-success">You have already applied to this job.</p>
                 {% endif %}
+                <textarea id="noteField" class="form-control mb-3" name="note" required
+                placeholder="Write a personalized note..." {% if selected_applied %}hidden{% endif %}></textarea>
+                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied %}hidden{% endif %}>Apply</button>
               {% endif %}
             </form>
           </div>
@@ -148,13 +149,13 @@
       </div>
     </div>
   </div>
-<br>
-    {% if request.user.is_authenticated and request.user.recruiter_profile %}
-    <div class="d-flex justify-content-end gap-2 mb-3">
-        <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
-        <a href="{% url 'my_jobs' %}" class="btn btn-outline-primary">My Jobs</a>
-    </div>
-    {% endif %}
+  <br>
+  {% if request.user.is_authenticated and request.user.recruiter_profile %}
+  <div class="d-flex justify-content-end gap-2 mb-3">
+      <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
+      <a href="{% url 'my_jobs' %}" class="btn btn-outline-primary">My Jobs</a>
+  </div>
+  {% endif %}
     
 </div>
 
@@ -183,6 +184,9 @@
     const remoteEl = document.getElementById("jobRemote");
     const visaEl = document.getElementById("jobVisa");
     const applyForm = document.getElementById("applyForm");
+    const noteField = document.getElementById("noteField");
+    const submitButton = document.getElementById("submitButton");
+    const alreadyAppliedMessage = document.getElementById("alreadyAppliedMessage");
 
     function setActive(button) {
       document.querySelectorAll(".job-item.active").forEach(el => {
@@ -216,6 +220,15 @@
       remoteEl.innerHTML = job.remote ? "Yes" : "No";
       visaEl.innerHTML = job.visa_sponsorship ? "Yes" : "No";
       applyForm.action = "{% url 'jobs.apply' job_id=0 %}".replace("/0", `/${job.id}`);
+      if (job.already_applied) {
+        alreadyAppliedMessage.hidden = false;
+        noteField.hidden = true;
+        submitButton.hidden = true;
+      } else {
+        alreadyAppliedMessage.hidden = true;
+        noteField.hidden = false;
+        submitButton.hidden = false;
+      }
     }
 
     document.querySelectorAll(".job-item").forEach(btn => {
