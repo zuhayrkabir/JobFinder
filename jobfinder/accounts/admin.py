@@ -6,6 +6,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.db import models as dj_models
 from .models import CandidateFilter
 from .forms import AddJobSeekerForm, AddRecruiterForm
 from .models import JobSeeker, Recruiter, Experience, Education, Project, Link
@@ -45,11 +46,17 @@ class ProjectInline(admin.TabularInline):
     model = Project
     extra = 1
     fields = ("title", "description", "url")
+    formfield_overrides = {
+        dj_models.URLField: {"widget": forms.URLInput(attrs={"class": "vTextField"})}
+    }
 
 class LinkInline(admin.TabularInline):
     model = Link
     extra = 1
     fields = ("site", "url")
+    formfield_overrides = {
+        dj_models.URLField: {"widget": forms.URLInput(attrs={"class": "vTextField"})}
+    }
 
 
 @admin.register(JobSeeker)
@@ -57,7 +64,7 @@ class JobSeekerProfileAdmin(admin.ModelAdmin):
     list_display = ("user_email", "headline", "location")
     list_display_links = ("user_email",)
     search_fields = ("user__email", "headline", "location", "skills")
-    inlines = [ExperienceInline, EducationInline, ProjectInline]
+    inlines = [ExperienceInline, EducationInline, ProjectInline, LinkInline]
 
     class Media:
         css = {"all": ("accounts/css/jobseeker_admin.css",)}
