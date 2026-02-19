@@ -9,19 +9,49 @@ from applications.models import Application
 from django.contrib.auth.decorators import login_required
 
 def index(request):
-    # extract query
-    q = (request.GET.get("q") or "").strip()
+    
+    # extract query/filters
+    searchQuery = (request.GET.get("searchQuery", "")).strip()
+    filter_title = request.GET.get("filter_title") == "on"
+    filter_description = request.GET.get("filter_description") == "on"
+    filter_skills = request.GET.get("filter_skills") == "on"
+    filter_location = request.GET.get("filter_location") == "on"
+    min_salary = request.GET.get("min_salary")
+    max_salary = request.GET.get("max_salary")
+    filter_onsite = request.GET.get("filter_onsite") == "on"
+    filter_remote = request.GET.get("filter_remote") == "on"
+    filter_visa = request.GET.get("filter_visa") == "on"
 
     jobs_qs = Job.objects.select_related("recruiter")
 
-    if q:
-        jobs_qs = jobs_qs.filter(
-            Q(title__icontains=q) |
-            Q(description__icontains=q) |
-            Q(recruiter__company_name__icontains=q)
-        )
+    filter = Q() # empty filter
+    # search filters:
+    if searchQuery:
+        if filter_title:
+            filter |= Q(title__icontains=searchQuery)
+        if filter_description:
+            filter |= Q(description__icontains=searchQuery)
+        if filter_skills:
+            filter |= Q(skills__icontains=searchQuery)
+        if filter_location:
+            filter |= Q(location__icontains=searchQuery)
+    # salary filters:
+    if min_salary:
+        filter &= Q(salary__gte=min_salary)
+    if max_salary:
+        filter &= Q(salary__lte=max_salary)
+    
+    # boolean filters:
+    if filter_onsite and not filter_remote:
+        filter &= Q(remote=False)
+    elif filter_remote and not filter_onsite:
+        filter &= Q(remote=True)
+    if filter_visa:
+        filter &= Q(visa_sponsorship=True)
 
-    jobs = list(jobs_qs.order_by("title"))  # or "-id" if you want newest first
+    jobs_qs = jobs_qs.filter(filter)
+
+    jobs = list(jobs_qs.order_by("-id")) # can also do "title"
 
     # pick a default selected job (first in list)
     selected = jobs[0] if jobs else None
@@ -45,9 +75,27 @@ def index(request):
     context = {
         "jobs": jobs,
         "selected": selected,
-        "q": q,
+        "searchQuery": searchQuery,
         "jobs_json": json.dumps(jobs_payload),
+        "filter_title": filter_title,
+        "filter_description": filter_description,
+        "filter_skills": filter_skills,
+        "filter_location": filter_location,
+        "min_salary": min_salary or "",
+        "max_salary": max_salary or "",
+        "filter_onsite": filter_onsite,
+        "filter_remote": filter_remote,
+        "filter_visa": filter_visa,
     }
+    
+    if not request.GET.dict(): # if no filter, set equivalent defaults to help user
+        context["filter_title"] = True
+        context["filter_description"] = True
+        context["filter_skills"] = True
+        context["filter_location"] = True
+        context["filter_onsite"] = True
+        context["filter_remote"] = True        
+    
     return render(request, "jobs/index.html", context)
 
 @login_required
