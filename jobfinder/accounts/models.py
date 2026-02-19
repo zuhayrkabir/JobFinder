@@ -27,7 +27,6 @@ class JobSeeker(models.Model):
     headline = models.CharField(max_length=255, blank=True)
     skills = models.TextField(blank=True)
     location = models.CharField(max_length=100, blank=True)
-    links = models.JSONField(default=dict, blank=True)
     # TODO: maybe add resume?
     
     @property
@@ -64,6 +63,12 @@ class Project(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
     url = models.URLField(blank=True)
+
+class Link(models.Model):
+    seeker = models.ForeignKey(JobSeeker, on_delete=models.CASCADE, related_name='links')
+    site = models.CharField(max_length=30)
+    url = models.URLField(blank=True)
+
 
 class Recruiter(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='recruiter_profile')

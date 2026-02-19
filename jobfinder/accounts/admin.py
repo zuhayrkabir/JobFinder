@@ -8,7 +8,7 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from .models import CandidateFilter
 from .forms import AddJobSeekerForm, AddRecruiterForm
-from .models import JobSeeker, Recruiter, Experience, Education, Project
+from .models import JobSeeker, Recruiter, Experience, Education, Project, Link
 
 User = get_user_model()
 
@@ -21,7 +21,7 @@ class JobSeekerChangeForm(forms.ModelForm):
 
     class Meta:
         model = JobSeeker
-        fields = ("user", "headline", "location", "skills", "links")
+        fields = ("user", "headline", "location", "skills")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -46,6 +46,11 @@ class ProjectInline(admin.TabularInline):
     extra = 1
     fields = ("title", "description", "url")
 
+class LinkInline(admin.TabularInline):
+    model = Link
+    extra = 1
+    fields = ("site", "url")
+
 
 @admin.register(JobSeeker)
 class JobSeekerProfileAdmin(admin.ModelAdmin):
@@ -66,11 +71,11 @@ class JobSeekerProfileAdmin(admin.ModelAdmin):
         if obj is None:
             return (
                 (None, {"fields": ("email", "password1", "password2")}),
-                ("Job Seeker Info (optional)", {"fields": ("headline", "location", "skills", "links")}),
+                ("Job Seeker Info (optional)", {"fields": ("headline", "location", "skills")}),
             )
         return (
             (None, {"fields": ("user",)}),
-            ("Job Seeker Info", {"fields": ("headline", "location", "skills", "links")}),
+            ("Job Seeker Info", {"fields": ("headline", "location", "skills")}),
         )
 
     def add_view(self, request, form_url="", extra_context=None):
@@ -84,21 +89,11 @@ class JobSeekerProfileAdmin(admin.ModelAdmin):
             )
             group, _ = Group.objects.get_or_create(name="JobSeeker")
             user.groups.add(group)
-            links = form.cleaned_data.get("links")
-            if isinstance(links, str) and links.strip():
-                import json
-                try:
-                    links = json.loads(links)
-                except json.JSONDecodeError:
-                    links = {}
-            else:
-                links = links or {}
             seeker = JobSeeker.objects.create(
                 user=user,
                 headline=form.cleaned_data.get("headline") or "",
                 location=form.cleaned_data.get("location") or "",
                 skills=form.cleaned_data.get("skills") or "",
-                links=links,
             )
             return redirect(reverse("admin:accounts_jobseeker_change", args=[seeker.pk]))
         fieldsets = list(self.get_fieldsets(request, obj=None))

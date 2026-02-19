@@ -10,7 +10,7 @@ from django.contrib.auth.models import Group
 from django.http import Http404
 
 from .models import JobSeeker, Recruiter
-from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, RecruiterForm
+from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, LinkFormSet, RecruiterForm
 
 @login_required
 def logout(request):
@@ -95,12 +95,16 @@ def jobseeker_profile_edit(request):
         project_formset = ProjectFormSet(
             request.POST, instance=profile, prefix="proj"
         )
+        link_formset = LinkFormSet(
+            request.POST, instance=profile, prefix="link"
+        )
 
         if (
             form.is_valid()
             and experience_formset.is_valid()
             and education_formset.is_valid()
             and project_formset.is_valid()
+            and link_formset.is_valid()
         ):
             with transaction.atomic():
                 request.user.first_name = first_name_value
@@ -110,6 +114,7 @@ def jobseeker_profile_edit(request):
                 experience_formset.save()
                 education_formset.save()
                 project_formset.save()
+                link_formset.save()
 
             return redirect("accounts.profile")
 
@@ -119,6 +124,7 @@ def jobseeker_profile_edit(request):
         experience_formset = ExperienceFormSet(instance=profile, prefix="exp")
         education_formset = EducationFormSet(instance=profile, prefix="edu")
         project_formset = ProjectFormSet(instance=profile, prefix="proj")
+        link_formset = LinkFormSet(instance=profile, prefix="link")
 
     return render(
         request,
@@ -129,6 +135,7 @@ def jobseeker_profile_edit(request):
             "experience_formset": experience_formset,
             "education_formset": education_formset,
             "project_formset": project_formset,
+            "link_formset": link_formset,
             "first_name_value": first_name_value,
             "last_name_value": last_name_value,
         },
