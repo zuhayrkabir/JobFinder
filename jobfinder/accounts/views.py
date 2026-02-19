@@ -10,7 +10,7 @@ from django.contrib.auth.models import Group
 from django.http import Http404
 
 from .models import JobSeeker, Recruiter
-from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, RecruiterForm
+from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, LinkFormSet, RecruiterForm
 
 @login_required
 def logout(request):
@@ -78,8 +78,12 @@ def profile(request):
 @login_required
 def jobseeker_profile_edit(request):
     profile, _ = JobSeeker.objects.get_or_create(user=request.user)
+    first_name_value = request.user.first_name or ""
+    last_name_value = request.user.last_name or ""
 
     if request.method == "POST":
+        first_name_value = (request.POST.get("first_name") or "").strip()
+        last_name_value = (request.POST.get("last_name") or "").strip()
         form = JobSeekerForm(request.POST, instance=profile)
 
         experience_formset = ExperienceFormSet(
@@ -91,18 +95,26 @@ def jobseeker_profile_edit(request):
         project_formset = ProjectFormSet(
             request.POST, instance=profile, prefix="proj"
         )
+        link_formset = LinkFormSet(
+            request.POST, instance=profile, prefix="link"
+        )
 
         if (
             form.is_valid()
             and experience_formset.is_valid()
             and education_formset.is_valid()
             and project_formset.is_valid()
+            and link_formset.is_valid()
         ):
             with transaction.atomic():
+                request.user.first_name = first_name_value
+                request.user.last_name = last_name_value
+                request.user.save(update_fields=["first_name", "last_name"])
                 form.save()
                 experience_formset.save()
                 education_formset.save()
                 project_formset.save()
+                link_formset.save()
 
             return redirect("accounts.profile")
 
@@ -112,6 +124,7 @@ def jobseeker_profile_edit(request):
         experience_formset = ExperienceFormSet(instance=profile, prefix="exp")
         education_formset = EducationFormSet(instance=profile, prefix="edu")
         project_formset = ProjectFormSet(instance=profile, prefix="proj")
+        link_formset = LinkFormSet(instance=profile, prefix="link")
 
     return render(
         request,
@@ -122,6 +135,9 @@ def jobseeker_profile_edit(request):
             "experience_formset": experience_formset,
             "education_formset": education_formset,
             "project_formset": project_formset,
+            "link_formset": link_formset,
+            "first_name_value": first_name_value,
+            "last_name_value": last_name_value,
         },
     )
 
@@ -159,21 +175,42 @@ def recruiter_profile_edit(request):
 
 
 
-from django.shortcuts import render
 from django.db.models import Q
-from accounts.models import JobSeeker
+from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
+from jobs.models import Job
+import re
 
+
+def _tokenize_keywords(text: str) -> set[str]:
+    if not text:
+        return set()
+    tokens = re.findall(r"[A-Za-z0-9\+#\.]+", text.lower())
+    stop = {
+        "and", "or", "the", "a", "an", "to", "of", "in", "for", "with", "on", "at", "by",
+        "is", "are", "be", "as", "from", "this", "that",
+    }
+    return {t for t in tokens if len(t) > 1 and t not in stop}
+
+
+@login_required
 def candidates_index(request):
+    # Recruiters only
+    recruiter = Recruiter.objects.filter(user=request.user).first()
+    if recruiter is None:
+        return HttpResponseForbidden("Recruiter only")
+
     # GET params
     location = request.GET.get("location", "").strip()
     skill = request.GET.get("skill", "").strip()
     project = request.GET.get("project", "").strip()
+    recommendation_job_id = request.GET.get("recommendation", "").strip()
 
     # base queryset
     qs = (
         JobSeeker.objects
         .select_related("user")
-        .prefetch_related("projects")
+        .prefetch_related("projects", "experiences", "education", "links")
     )
 
     # filters
@@ -191,6 +228,36 @@ def candidates_index(request):
 
     qs = qs.distinct()
 
+    # Recommendation: list recruiter's jobs; optionally compute top-3 candidates by skill overlap
+    recruiter_jobs = Job.objects.filter(recruiter=recruiter).order_by("title")
+    selected_job = None
+    # If recommendation is active, we attach `match_score` attribute to candidates.
+
+    if recommendation_job_id:
+        try:
+            selected_job = recruiter_jobs.get(id=recommendation_job_id)
+        except Job.DoesNotExist:
+            selected_job = None
+
+    if selected_job:
+        job_kw = _tokenize_keywords(getattr(selected_job, "skills", "") or "")
+        if job_kw:
+            scored = []
+            for c in qs:
+                seeker_kw = _tokenize_keywords(c.skills or "")
+                score = len(job_kw.intersection(seeker_kw))
+                if score > 0:
+                    scored.append((score, c))
+            scored.sort(key=lambda x: (-x[0], x[1].user.email))
+            top = scored[:3]
+            top_candidates = []
+            for score, c in top:
+                setattr(c, "match_score", score)
+                top_candidates.append(c)
+            qs = top_candidates
+        else:
+            qs = []
+
     # dropdown options (MVP)
     # locations: unique non-empty locations
     locations = (
@@ -202,10 +269,7 @@ def candidates_index(request):
         .order_by("location")
     )
 
-    saved_filters = []
-    recruiter = Recruiter.objects.filter(user=request.user).first()
-    if recruiter:
-        saved_filters = CandidateFilter.objects.filter(recruiter=recruiter).order_by("-created_at")
+    saved_filters = CandidateFilter.objects.filter(recruiter=recruiter).order_by("-created_at")
 
     # skills dropdown (MVP approach):
     # since skills is TextField, we can’t reliably normalize.
@@ -222,6 +286,11 @@ def candidates_index(request):
         "selected_skill": skill,
         "selected_project": project,
         "saved_filters": saved_filters,
+
+        # recommendation
+        "jobs": recruiter_jobs,
+        "selected_recommendation": recommendation_job_id,
+        "selected_job": selected_job,
     })
 
 

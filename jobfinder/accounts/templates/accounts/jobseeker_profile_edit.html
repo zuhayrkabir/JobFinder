@@ -6,7 +6,7 @@
   <div class="d-flex align-items-center justify-content-between mb-3">
     <div>
       <h2 class="mb-0">Edit Profile</h2>
-      <div class="text-muted small">Update your profile info and add experiences, education, and projects.</div>
+      <div class="text-muted small">Update your profile info and add experiences, education, projects, and links.</div>
     </div>
     <a href="{% url 'accounts.profile' %}" class="btn btn-outline-secondary">
       <i class="fa-solid fa-arrow-left me-2"></i>Back
@@ -27,6 +27,28 @@
 
         <div class="row g-3">
           <div class="col-md-6">
+            <label class="form-label" for="id_first_name">First Name</label>
+            <input
+              id="id_first_name"
+              type="text"
+              name="first_name"
+              class="form-control"
+              value="{{ first_name_value|default:'' }}"
+            />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_last_name">Last Name</label>
+            <input
+              id="id_last_name"
+              type="text"
+              name="last_name"
+              class="form-control"
+              value="{{ last_name_value|default:'' }}"
+            />
+          </div>
+
+          <div class="col-md-6">
             <label class="form-label" for="{{ form.headline.id_for_label }}">Headline</label>
             {{ form.headline }}
             {% if form.headline.errors %}<div class="text-danger small">{{ form.headline.errors }}</div>{% endif %}
@@ -42,14 +64,6 @@
             <label class="form-label" for="{{ form.skills.id_for_label }}">Skills</label>
             {{ form.skills }}
             {% if form.skills.errors %}<div class="text-danger small">{{ form.skills.errors }}</div>{% endif %}
-          </div>
-
-          <div class="col-12">
-            <label class="form-label" for="{{ form.links.id_for_label }}">Links (JSON)</label>
-            <!-- TODO: make this not JSON -->
-            {{ form.links }}
-            <div class="form-text">Example: {"portfolio":"https://...", "github":"https://..."}</div>
-            {% if form.links.errors %}<div class="text-danger small">{{ form.links.errors }}</div>{% endif %}
           </div>
         </div>
       </div>
@@ -326,6 +340,82 @@
                   <div class="form-check">
                     {{ project_formset.empty_form.DELETE }}
                     <label class="form-check-label">Delete this project</label>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- LINK FORMSET -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="card-title mb-0">Links</h5>
+          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('link')">
+            <i class="fa-solid fa-plus me-2"></i>Add Link
+          </button>
+        </div>
+
+        {{ link_formset.management_form }}
+
+        {% if link_formset.non_form_errors %}
+          <div class="alert alert-danger">{{ link_formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div id="link-forms" class="vstack gap-3">
+          {% for f in link_formset %}
+            {% for h in f.hidden_fields %}{{ h }}{% endfor %}
+            <div class="border rounded p-3">
+              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Site</label>
+                  {{ f.site }}
+                  {% if f.site.errors %}<div class="text-danger small">{{ f.site.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">URL</label>
+                  {{ f.url }}
+                  {% if f.url.errors %}<div class="text-danger small">{{ f.url.errors }}</div>{% endif %}
+                </div>
+
+                {% if f.DELETE %}
+                  <div class="col-12">
+                    <div class="form-check">
+                      {{ f.DELETE }}
+                      <label class="form-check-label">Delete this link</label>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% empty %}
+            <div class="text-muted">No links yet. Click “Add Link”.</div>
+          {% endfor %}
+        </div>
+
+        <template id="link-empty-form">
+          <div class="border rounded p-3">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Site</label>
+                {{ link_formset.empty_form.site }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">URL</label>
+                {{ link_formset.empty_form.url }}
+              </div>
+
+              {% if link_formset.empty_form.DELETE %}
+                <div class="col-12">
+                  <div class="form-check">
+                    {{ link_formset.empty_form.DELETE }}
+                    <label class="form-check-label">Delete this link</label>
                   </div>
                 </div>
               {% endif %}

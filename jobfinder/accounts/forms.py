@@ -5,7 +5,7 @@ from django.utils.safestring import mark_safe
 from .models import CustomUser
 from django import forms
 from django.forms import inlineformset_factory
-from .models import JobSeeker, Experience, Education, Project, Recruiter
+from .models import JobSeeker, Experience, Education, Project, Recruiter, Link
 
 class CustomErrorList(ErrorList):
     def __str__(self):
@@ -28,12 +28,11 @@ class CustomUserCreationForm(UserCreationForm):
 class JobSeekerForm(forms.ModelForm):
     class Meta:
         model = JobSeeker
-        fields = ["headline", "skills", "location", "links"]
+        fields = ["headline", "skills", "location"]
         widgets = {
             "headline": forms.TextInput(attrs={"class": "form-control"}),
             "location": forms.TextInput(attrs={"class": "form-control"}),
             "skills": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
-            "links": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
         }
 
 
@@ -73,7 +72,6 @@ class AddJobSeekerForm(forms.Form):
     headline = forms.CharField(max_length=255, required=False)
     location = forms.CharField(max_length=100, required=False)
     skills = forms.CharField(widget=forms.Textarea(attrs={"rows": 4}), required=False)
-    links = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}), required=False, label="Links (JSON)")
 
     def clean_email(self):
         email = self.cleaned_data.get("email")
@@ -134,6 +132,18 @@ ProjectFormSet = inlineformset_factory(
     widgets={
         "name": forms.TextInput(attrs={"class": "form-control"}),
         "description": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
+        "url": forms.URLInput(attrs={"class": "form-control", "placeholder": "https://..."}),
+    },
+)
+
+LinkFormSet = inlineformset_factory(
+    JobSeeker,
+    Link,
+    fields=["site", "url"],
+    extra=0,
+    can_delete=True,
+    widgets={
+        "site": forms.TextInput(attrs={"class": "form-control"}),
         "url": forms.URLInput(attrs={"class": "form-control", "placeholder": "https://..."}),
     },
 )

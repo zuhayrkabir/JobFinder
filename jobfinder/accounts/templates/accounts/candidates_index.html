@@ -65,6 +65,22 @@
             />
           </div>
 
+          <!-- Recommendation -->
+          <div>
+            <label style="display:block; font-size:13px; margin-bottom:6px;">Recommendation</label>
+            <select name="recommendation" class="form-select">
+              <option value="">None</option>
+              {% for j in jobs %}
+                <option value="{{ j.id }}" {% if selected_recommendation|stringformat:"s" == j.id|stringformat:"s" %}selected{% endif %}>
+                  {{ j.title }}
+                </option>
+              {% endfor %}
+            </select>
+            <div style="margin-top:6px; font-size:12px; opacity:.7;">
+              Select one of your job postings to see the top 3 matches by skills.
+            </div>
+          </div>
+
           <button type="submit" class="nav-button" style="width:100%;">
             Apply filters
           </button>
@@ -168,7 +184,16 @@
             <!-- Main info -->
             <div style="flex:1; min-width:0;">
               <div style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                {{ c.user.email }}
+                {% if c.user.first_name or c.user.last_name %}
+                  {{ c.user.first_name }} {{ c.user.last_name }}
+                {% else %}
+                  {{ c.user.email }}
+                {% endif %}
+                {% if selected_job %}
+                  <span style="font-weight:600; font-size:12px; opacity:.7; margin-left:8px;">
+                    {{ c.match_score|default:"0" }} matching skill{{ c.match_score|pluralize }}
+                  </span>
+                {% endif %}
               </div>
               <div style="opacity:.8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                 {{ c.headline|default:"No headline" }}
@@ -187,15 +212,105 @@
 
               <!-- Actions -->
               <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-                <!-- If you already have a user profile page, link it here -->
-                <a class="nav-link" style="text-decoration:none;" href="{% url 'accounts.profile' %}?user_id={{ c.user.id }}">
-                  View profile
+                <a
+                  class="nav-link"
+                  style="text-decoration:none;"
+                  href="#"
+                  id="candidate-toggle-{{ c.user.id }}"
+                  onclick="toggleCandidateMore('{{ c.user.id }}'); return false;"
+                >
+                  View more
                 </a>
 
                 <!-- Later: message -->
                 <!-- <a class="nav-button" style="text-decoration:none;" href="{% url 'messaging:start_thread' %}?user_id={{ c.user.id }}">
                   Message
                 </a> -->
+              </div>
+
+              <div
+                id="candidate-more-{{ c.user.id }}"
+                style="display:none; margin-top:12px; border-top:1px solid #eee; padding-top:12px;"
+              >
+                <div style="display:grid; grid-template-columns: 1fr; gap:12px;">
+                  <div>
+                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Experience</div>
+                    {% with exps=c.experiences.all %}
+                      {% if exps|length > 0 %}
+                        <ul style="margin:0; padding-left:18px;">
+                          {% for exp in exps %}
+                            <li>
+                              <strong>{{ exp.role|default:"(No role)" }}</strong> @ {{ exp.company|default:"(No company)" }}
+                              ({{ exp.start_date|default:"" }}{% if exp.end_date %} – {{ exp.end_date }}{% else %}{% endif %})
+                              {% if exp.description %}
+                                <div style="opacity:.85;">{{ exp.description }}</div>
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        <div style="opacity:.8;">Not added</div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+
+                  <div>
+                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Education</div>
+                    {% with edus=c.education.all %}
+                      {% if edus|length > 0 %}
+                        <ul style="margin:0; padding-left:18px;">
+                          {% for edu in edus %}
+                            <li>
+                              <strong>{{ edu.institution|default:"(No institution)" }}</strong> — {{ edu.degree|default:"(No degree)" }}
+                              {% if edu.graduation_year %}({{ edu.graduation_year }}){% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        <div style="opacity:.8;">Not added</div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+
+                  <div>
+                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Projects</div>
+                    {% with projs=c.projects.all %}
+                      {% if projs|length > 0 %}
+                        <ul style="margin:0; padding-left:18px;">
+                          {% for p in projs %}
+                            <li>
+                              <strong>{{ p.title|default:"(No title)" }}</strong>
+                              {% if p.url %}— <a href="{{ p.url }}" target="_blank">{{ p.url }}</a>{% endif %}
+                              {% if p.description %}<div style="opacity:.85;">{{ p.description }}</div>{% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        <div style="opacity:.8;">Not added</div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+
+                  <div>
+                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Links</div>
+                    {% with links=c.links.all %}
+                      {% if links|length > 0 %}
+                        <ul style="margin:0; padding-left:18px;">
+                          {% for l in links %}
+                            <li>
+                              <strong>{{ l.site|default:"Link" }}</strong>
+                              {% if l.url %}
+                                — <a href="{{ l.url }}" target="_blank">{{ l.url }}</a>
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        <div style="opacity:.8;">Not added</div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -209,5 +324,30 @@
     </div>
   </div>
 </div>
+
+<script>
+  function toggleCandidateMore(userId) {
+    const el = document.getElementById("candidate-more-" + userId);
+    const toggle = document.getElementById("candidate-toggle-" + userId);
+    if (!el) return;
+    const isHidden = (el.style.display === "none" || el.style.display === "");
+    el.style.display = isHidden ? "block" : "none";
+    if (toggle) toggle.textContent = isHidden ? "View less" : "View more";
+  }
+
+  // Auto-expand cards when filtering by project keyword.
+  document.addEventListener("DOMContentLoaded", function () {
+    const project = "{{ selected_project|escapejs }}";
+    if (!project) return;
+    const ids = [
+      {% for c in candidates %}
+        "{{ c.user.id }}",
+      {% endfor %}
+    ];
+    ids.forEach(function (id) {
+      toggleCandidateMore(id);
+    });
+  });
+</script>
 
 {% endblock %}

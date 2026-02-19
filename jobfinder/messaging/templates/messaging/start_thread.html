@@ -48,10 +48,16 @@
         style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;"
         placeholder="Write a message..."></textarea>
 
-      <button type="submit" class="nav-button" style="margin-top:10px;"
-        {% if not selected_user %}disabled{% endif %}>
-        Start Conversation
-      </button>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button type="submit" class="nav-button"
+          {% if not selected_user %}disabled{% endif %}>
+          Start Conversation
+        </button>
+
+        <button type="button" class="nav-button" onclick="goToEmail()">
+          Email
+        </button>
+      </div>
 
       {% if not selected_user %}
         <div style="margin-top:10px; font-size:13px; opacity:0.75;">
@@ -125,5 +131,17 @@
   </div>
 
 </div>
+
+<script>
+  function goToEmail() {
+    const otherUserInput = document.querySelector('input[name="other_user"]');
+    const id = otherUserInput ? otherUserInput.value : '';
+    if (!id) {
+      alert("Select a Job Seeker to send an email");
+      return;
+    }
+    window.location.href = "{% url 'messaging:compose_email' %}?user_id=" + encodeURIComponent(id);
+  }
+</script>
 
 {% endblock %}

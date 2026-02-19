@@ -20,6 +20,16 @@
 
       <div class="row g-3">
         <div class="col-md-6">
+          <div class="fw-semibold">First Name</div>
+          <div class="text-muted">{{ profile.user.first_name|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="fw-semibold">Last Name</div>
+          <div class="text-muted">{{ profile.user.last_name|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-6">
           <div class="fw-semibold">Headline</div>
           <div class="text-muted">{{ profile.headline|default:"—" }}</div>
         </div>
@@ -32,15 +42,6 @@
         <div class="col-12">
           <div class="fw-semibold">Skills</div>
           <div class="text-muted" style="white-space: pre-wrap;">{{ profile.skills|default:"—" }}</div>
-        </div>
-
-        <div class="col-12">
-          <div class="fw-semibold">Links</div>
-          {% if profile.links %}
-            <pre class="bg-light border rounded p-3 mb-0"><code>{{ profile.links }}</code></pre>
-          {% else %}
-            <div class="text-muted">—</div>
-          {% endif %}
         </div>
       </div>
     </div>
@@ -130,6 +131,31 @@
         {% endfor %}
       {% else %}
         <div class="text-muted">No projects added yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Links -->
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Links</h5>
+
+      {% if profile.links.all %}
+        {% for link in profile.links.all %}
+          <div class="border rounded p-3 mb-3">
+            <div class="fw-bold">{{ link.site }}</div>
+
+            {% if link.url %}
+              <div class="mb-2">
+                <a href="{{ link.url }}" target="_blank">{{ link.url }}</a>
+              </div>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="text-muted">No links added yet.</div>
+        {% endfor %}
+      {% else %}
+        <div class="text-muted">No links added yet.</div>
       {% endif %}
     </div>
   </div>
