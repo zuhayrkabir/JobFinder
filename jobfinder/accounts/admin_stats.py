@@ -22,7 +22,6 @@ def export_buzzboard_stats_csv(request):
         JobSeeker.objects.exclude(headline="")
         .exclude(skills="")
         .exclude(location="")
-        .exclude(links={})
         .count()
     )
     jobseekers_complete_pct = (
