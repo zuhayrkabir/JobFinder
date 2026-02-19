@@ -12,11 +12,11 @@
   <form method="get" class="mb-3">
     <div class="input-group">
       <input
-      type="text"
-      name="q"
-      class="form-control"
-      placeholder="Search jobs, companies, keywords..."
-      value="{{ q }}"
+        type="text"
+        name="searchQuery"
+        class="form-control"
+        placeholder="Search jobs, companies, keywords..."
+        value="{{ searchQuery }}"
       >
       <button class="btn btn-outline-primary" type="submit">Search</button>
     </div>
@@ -28,18 +28,35 @@
       <div class="card card-body">
         <label for="search_filter">Search by</label>
         <div class="form-check" id="search_filter">
-          <input class="form-check-input" type="checkbox" name="filter_title" id="filterTitle" checked>
+          <input class="form-check-input" type="checkbox" name="filter_title" id="filterTitle" {% if filter_title %}checked{% endif %}>
           <label class="form-check-label" for="filterTitle">Job Title</label>
           <br>
-          <input class="form-check-input" type="checkbox" name="filter_skills" id="filterSkills" checked>
+          <input class="form-check-input" type="checkbox" name="filter_description" id="filterDescription" {% if filter_description %}checked{% endif %}>
+          <label class="form-check-label" for="filterDescription">Job Description</label>
+          <br>
+          <input class="form-check-input" type="checkbox" name="filter_skills" id="filterSkills" {% if filter_skills %}checked{% endif %}>
           <label class="form-check-label" for="filterSkills">Skills</label>
           <br>
-          <input class="form-check-input" type="checkbox" name="filter_location" id="filterLocation" checked>
+          <input class="form-check-input" type="checkbox" name="filter_location" id="filterLocation" {% if filter_location %}checked{% endif %}>
           <label class="form-check-label" for="filterLocation">Location</label>
+        </div>
+        <label for="form_salary">Salary</label>
+        <!-- Is below width responsive? -->
+        <div class="input-group mb-3 w-50" id="form_salary">
+          <input type="number" class="form-control" name="min_salary" placeholder="from" value="{{ request.GET.min_salary }}">
+          <input type="number" class="form-control" name="max_salary" placeholder="to" value="{{ request.GET.max_salary }}">
+        </div>
+        <label for="form_remote">Modality</label>
+        <div class="form-check" id="form_remote">
+          <input class="form-check-input" type="checkbox" name="filter_onsite" id="filterOnsite" {% if filter_onsite %}checked{% endif %}>
+          <label class="form-check-label" for="filterOnsite">On-site</label>
+          <br>
+          <input class="form-check-input" type="checkbox" name="filter_remote" id="filterRemote" {% if filter_remote %}checked{% endif %}>
+          <label class="form-check-label" for="filterRemote">Remote</label>
         </div>
         <label for="form_visa">Visa Sponsorship</label>
         <div class="form-check" id="form_visa">
-          <input class="form-check-input" type="checkbox" name="filter_visa" id="filterVisa" checked>
+          <input class="form-check-input" type="checkbox" name="filter_visa" id="filterVisa" {% if filter_visa %}checked{% endif %}>
           <label class="form-check-label" for="filterVisa">Available</label>
         </div>
       </div> <!-- /dropdown -->
