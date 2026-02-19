@@ -27,6 +27,28 @@
 
         <div class="row g-3">
           <div class="col-md-6">
+            <label class="form-label" for="id_first_name">First Name</label>
+            <input
+              id="id_first_name"
+              type="text"
+              name="first_name"
+              class="form-control"
+              value="{{ first_name_value|default:'' }}"
+            />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="id_last_name">Last Name</label>
+            <input
+              id="id_last_name"
+              type="text"
+              name="last_name"
+              class="form-control"
+              value="{{ last_name_value|default:'' }}"
+            />
+          </div>
+
+          <div class="col-md-6">
             <label class="form-label" for="{{ form.headline.id_for_label }}">Headline</label>
             {{ form.headline }}
             {% if form.headline.errors %}<div class="text-danger small">{{ form.headline.errors }}</div>{% endif %}

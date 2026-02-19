@@ -78,8 +78,12 @@ def profile(request):
 @login_required
 def jobseeker_profile_edit(request):
     profile, _ = JobSeeker.objects.get_or_create(user=request.user)
+    first_name_value = request.user.first_name or ""
+    last_name_value = request.user.last_name or ""
 
     if request.method == "POST":
+        first_name_value = (request.POST.get("first_name") or "").strip()
+        last_name_value = (request.POST.get("last_name") or "").strip()
         form = JobSeekerForm(request.POST, instance=profile)
 
         experience_formset = ExperienceFormSet(
@@ -99,6 +103,9 @@ def jobseeker_profile_edit(request):
             and project_formset.is_valid()
         ):
             with transaction.atomic():
+                request.user.first_name = first_name_value
+                request.user.last_name = last_name_value
+                request.user.save(update_fields=["first_name", "last_name"])
                 form.save()
                 experience_formset.save()
                 education_formset.save()
@@ -122,6 +129,8 @@ def jobseeker_profile_edit(request):
             "experience_formset": experience_formset,
             "education_formset": education_formset,
             "project_formset": project_formset,
+            "first_name_value": first_name_value,
+            "last_name_value": last_name_value,
         },
     )
 

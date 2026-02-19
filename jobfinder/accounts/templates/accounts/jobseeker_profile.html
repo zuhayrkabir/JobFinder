@@ -20,6 +20,16 @@
 
       <div class="row g-3">
         <div class="col-md-6">
+          <div class="fw-semibold">First Name</div>
+          <div class="text-muted">{{ profile.user.first_name|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="fw-semibold">Last Name</div>
+          <div class="text-muted">{{ profile.user.last_name|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-6">
           <div class="fw-semibold">Headline</div>
           <div class="text-muted">{{ profile.headline|default:"—" }}</div>
         </div>

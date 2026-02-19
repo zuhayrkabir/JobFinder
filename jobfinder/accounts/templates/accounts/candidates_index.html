@@ -184,7 +184,11 @@
             <!-- Main info -->
             <div style="flex:1; min-width:0;">
               <div style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                {{ c.user.email }}
+                {% if c.user.first_name or c.user.last_name %}
+                  {{ c.user.first_name }} {{ c.user.last_name }}
+                {% else %}
+                  {{ c.user.email }}
+                {% endif %}
                 {% if selected_job %}
                   <span style="font-weight:600; font-size:12px; opacity:.7; margin-left:8px;">
                     Match score: {{ c.match_score|default:"0" }}
