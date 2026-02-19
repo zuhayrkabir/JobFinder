@@ -191,7 +191,7 @@
                 {% endif %}
                 {% if selected_job %}
                   <span style="font-weight:600; font-size:12px; opacity:.7; margin-left:8px;">
-                    Match score: {{ c.match_score|default:"0" }}
+                    {{ c.match_score|default:"0" }} matching skill{{ c.match_score|pluralize }}
                   </span>
                 {% endif %}
               </div>
