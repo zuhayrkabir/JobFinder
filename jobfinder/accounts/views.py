@@ -210,7 +210,7 @@ def candidates_index(request):
     qs = (
         JobSeeker.objects
         .select_related("user")
-        .prefetch_related("projects", "experiences", "education")
+        .prefetch_related("projects", "experiences", "education", "links")
     )
 
     # filters

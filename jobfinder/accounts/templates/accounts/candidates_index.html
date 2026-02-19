@@ -290,6 +290,26 @@
                       {% endif %}
                     {% endwith %}
                   </div>
+
+                  <div>
+                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Links</div>
+                    {% with links=c.links.all %}
+                      {% if links|length > 0 %}
+                        <ul style="margin:0; padding-left:18px;">
+                          {% for l in links %}
+                            <li>
+                              <strong>{{ l.site|default:"Link" }}</strong>
+                              {% if l.url %}
+                                — <a href="{{ l.url }}" target="_blank">{{ l.url }}</a>
+                              {% endif %}
+                            </li>
+                          {% endfor %}
+                        </ul>
+                      {% else %}
+                        <div style="opacity:.8;">Not added</div>
+                      {% endif %}
+                    {% endwith %}
+                  </div>
                 </div>
               </div>
             </div>
