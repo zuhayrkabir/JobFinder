@@ -5,6 +5,14 @@
 {% load humanize %}
 
 {% block content %}
+<head>
+   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+</head>
 
 <div class="container py-4">
 
@@ -150,6 +158,10 @@
     </div>
   </div>
   <br>
+
+  <!-- leaflet map -->
+  <div id="map" class="mb-3" style="height:400px;width:100%;"></div>
+  
   {% if request.user.is_authenticated and request.user.recruiter_profile %}
   <div class="d-flex justify-content-end gap-2 mb-3">
       <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
@@ -231,7 +243,8 @@
       }
     }
 
-    document.querySelectorAll(".job-item").forEach(btn => {
+    jobButtons = document.querySelectorAll(".job-item");
+    jobButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-job-id");
         const job = jobsById.get(String(id));
@@ -240,7 +253,46 @@
         renderJob(job);
       });
     });
+
+    const map = L.map("map").setView([33.7490, -84.3880], 10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // maxZoom: 19, // I don't think we need this
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    for (let job of jobsById.values()) {
+      const m = L.marker([job.latitude, job.longitude]).addTo(map)
+      console.log(job.latitude, job.longitude);
+      m.bindPopup(`<b>${job.title}</b><br>${job.company}`).openPopup();
+      m.on('click', () => {
+        for (let btn of jobButtons) {
+          if (btn.getAttribute("data-job-id") === String(job.id)) {
+            btn.click();
+            break;
+          }
+        }
+      });
+    }
+
   })();
+
+  
+  /*document.addEventListener('DOMContentLoaded', () => {
+    const map = L.map('map').setView([33.7490, -84.3880], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    if (typeof jobsById !== 'undefined') {
+      jobsById.forEach(job => {
+        if (job.lat != null && job.lng != null) {
+          const m = L.marker([job.lat, job.lng]).addTo(map);
+          m.on('click', () => {
+            renderJob(job);
+          });
+        }
+      });
+    }
+  });*/
 </script>
 
 {% endblock %}
