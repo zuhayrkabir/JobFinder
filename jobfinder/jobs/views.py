@@ -65,6 +65,8 @@ def index(request):
             "description": job.description or "",
             "skills": job.skills or "",
             "location": job.location or "",
+            "latitude": job.latitude,
+            "longitude": job.longitude,
             "salary": job.salary or 0,
             "remote": job.remote,
             "visa_sponsorship": job.visa_sponsorship,
