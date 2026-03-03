@@ -71,6 +71,8 @@ def index(request):
             "remote": job.remote,
             "visa_sponsorship": job.visa_sponsorship,
             "already_applied": request.user.is_authenticated and Application.objects.filter(applicant__user=request.user, job=job).exists(),
+            "latitude": job.latitude,
+            "longitude": job.longitude,
         }
         for job in jobs
     ]
