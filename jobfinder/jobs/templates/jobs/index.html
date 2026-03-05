@@ -139,14 +139,11 @@
             <form id="applyForm" method="post" action="{% url 'jobs.apply' job_id=selected.id %}">
               {% csrf_token %}
               {% if request.user.seeker_profile %}
-                {% if not request.user.seeker_profile.is_profile_complete %}
-                <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
-                {% elif selected_applied %}
-                <p id="alreadyAppliedMessage" class="text-success">You have already applied to this job.</p>
-                {% endif %}
+                <p class="text-danger" {% if request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+                <p id="alreadyAppliedMessage" class="text-success" {% if not selected_applied %}hidden{% endif %}>You have already applied to this job.</p>
                 <textarea id="noteField" class="form-control mb-3" name="note" required
-                placeholder="Write a personalized note..." {% if selected_applied %}hidden{% endif %}></textarea>
-                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied %}hidden{% endif %}>Apply</button>
+                placeholder="Write a personalized note..." {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}></textarea>
+                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Apply</button>
               {% endif %}
             </form>
           </div>
@@ -261,7 +258,6 @@
     }).addTo(map);
     for (let job of jobsById.values()) {
       const m = L.marker([job.latitude, job.longitude]).addTo(map)
-      console.log(job.latitude, job.longitude);
       m.bindPopup(`<b>${job.title}</b><br>${job.company}`).openPopup();
       m.on('click', () => {
         for (let btn of jobButtons) {
@@ -272,27 +268,8 @@
         }
       });
     }
-
   })();
 
-  
-  /*document.addEventListener('DOMContentLoaded', () => {
-    const map = L.map('map').setView([33.7490, -84.3880], 10);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
-
-    if (typeof jobsById !== 'undefined') {
-      jobsById.forEach(job => {
-        if (job.lat != null && job.lng != null) {
-          const m = L.marker([job.lat, job.lng]).addTo(map);
-          m.on('click', () => {
-            renderJob(job);
-          });
-        }
-      });
-    }
-  });*/
 </script>
 
 {% endblock %}
