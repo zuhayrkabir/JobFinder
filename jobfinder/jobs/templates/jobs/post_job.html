@@ -1,5 +1,14 @@
 {% extends "base.html" %}
+
 {% block content %}
+<head>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBh9BMY="
+    crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""></script>
+</head>
 
 <div class="container mt-5" style="max-width:700px;">
   <div class="card shadow-sm">
@@ -46,11 +55,84 @@
           <label class="form-check-label" for="visa_sponsorship">Visa Sponsorship Available</label>
         </div>
 
+        <div style="display:none;">
+          {{ form.latitude }}
+          {{ form.longitude }}
+        </div>
+
+        <hr class="my-3">
+
+      <div class="d-flex justify-content-between align-items-center">
+        <strong>Pick the job location:</strong>
+        <span class="text-muted" id="pickedCoords">No pin set</span>
+      </div>
+
+      <div id="postJobMap" style="height: 350px; width: 100%;" class="my-2"></div>
+
+      <div class="text-muted small">
+        Click the map to drop a pin. Drag the pin to adjust.
+      </div>
+
         <button class="btn btn-primary">Post Job</button>
         <a href="{% url 'jobs.index' %}" class="btn btn-secondary">Cancel</a>
       </form>
     </div>
   </div>
 </div>
+
+<script>
+(function() {
+  // These IDs are based on Django’s default naming: id_<fieldname>
+  const latInput = document.getElementById("id_latitude");
+  const lngInput = document.getElementById("id_longitude");
+  const coordsLabel = document.getElementById("pickedCoords");
+
+  // Default view (Atlanta) matches what you used on the jobs map page :contentReference[oaicite:3]{index=3}
+  const defaultCenter = [33.7490, -84.3880];
+  const map = L.map("postJobMap").setView(defaultCenter, 10);
+
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+
+  let marker = null;
+
+  function setLatLng(lat, lng) {
+    latInput.value = lat;
+    lngInput.value = lng;
+    coordsLabel.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+  }
+
+  // If editing an existing job, pre-place marker
+  if (latInput.value && lngInput.value) {
+    const lat = parseFloat(latInput.value);
+    const lng = parseFloat(lngInput.value);
+    marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+    map.setView([lat, lng], 13);
+    setLatLng(lat, lng);
+
+    marker.on("dragend", (e) => {
+      const p = e.target.getLatLng();
+      setLatLng(p.lat, p.lng);
+    });
+  }
+
+  map.on("click", (e) => {
+    const { lat, lng } = e.latlng;
+
+    if (!marker) {
+      marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+      marker.on("dragend", (ev) => {
+        const p = ev.target.getLatLng();
+        setLatLng(p.lat, p.lng);
+      });
+    } else {
+      marker.setLatLng([lat, lng]);
+    }
+
+    setLatLng(lat, lng);
+  });
+})();
+</script>
 
 {% endblock %}
