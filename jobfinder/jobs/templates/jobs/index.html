@@ -72,9 +72,19 @@
   </form>
 
   <div class="row g-3">
-    <!-- LEFT: Scrollable job list -->
+    
+    <!-- LEFT: job list/map -->
     <div class="col-12 col-lg-4">
-      <div class="card">
+
+      <!-- view toggle -->
+      <div class="input-group mb-3">
+        <button type="button" id="listButton" class="btn btn-outline-secondary">List</button>
+        <!-- need to select map by default so it renders correctly -->
+        <button type="button" id="mapButton" class="btn btn-secondary">Map</button>
+      </div>
+
+      <!-- list view -->
+      <div class="card" id="listView" hidden>
         <div class="card-header">
           <strong>Jobs</strong>
           <span class="text-muted">({{ jobs|length }})</span>
@@ -98,11 +108,16 @@
           {% endif %}
         </div>
       </div>
+
+      <!-- leaflet map -->
+       <div class="card" id="mapView">
+         <div id="map"style="height: 400px;"></div>
+       </div>
     </div>
 
     <!-- RIGHT: Job detail -->
     <div class="col-12 col-lg-8">
-      <div class="card h-100">
+      <div class="card">
         <div class="card-header">
           <div class="d-flex flex-column">
             <span class="h5 mb-0" id="jobTitle">
@@ -156,9 +171,6 @@
   </div>
   <br>
 
-  <!-- leaflet map -->
-  <div id="map" class="mb-3" style="height:400px;width:100%;"></div>
-  
   {% if request.user.is_authenticated and request.user.recruiter_profile %}
   <div class="d-flex justify-content-end gap-2 mb-3">
       <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
@@ -248,10 +260,10 @@
         if (!job) return;
         setActive(btn);
         renderJob(job);
+       map.setView([job.latitude, job.longitude], 10); // focus map on selected job
       });
     });
-
-    const map = L.map("map").setView([33.7490, -84.3880], 10);
+    const map = L.map("map"); // initial location doesn't work
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       // maxZoom: 19, // I don't think we need this
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -268,6 +280,31 @@
         }
       });
     }
+    map.setView([jobs[0].latitude, jobs[0].longitude], 10)
+
+    const listButton = document.getElementById("listButton");
+    const mapButton = document.getElementById("mapButton");
+    const listView = document.getElementById("listView");
+    const mapView = document.getElementById("mapView");
+
+    listButton.addEventListener("click", () => {
+      listView.hidden = false;
+      mapView.hidden = true;
+      // toggle un/selected button styles
+      listButton.classList.remove("btn-outline-secondary");
+      listButton.classList.add("btn-secondary");
+      mapButton.classList.remove("btn-secondary");
+      mapButton.classList.add("btn-outline-secondary");
+    });
+
+    mapButton.addEventListener("click", () => {
+      listView.hidden = true;
+      mapView.hidden = false;
+      listButton.classList.remove("btn-secondary");
+      listButton.classList.add("btn-outline-secondary");
+      mapButton.classList.remove("btn-outline-secondary");
+      mapButton.classList.add("btn-secondary");
+    });
   })();
 
 </script>
