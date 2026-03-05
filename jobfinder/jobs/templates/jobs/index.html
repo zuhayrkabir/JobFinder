@@ -5,6 +5,14 @@
 {% load humanize %}
 
 {% block content %}
+<head>
+   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+</head>
 
 <div class="container py-4">
 
@@ -131,14 +139,11 @@
             <form id="applyForm" method="post" action="{% url 'jobs.apply' job_id=selected.id %}">
               {% csrf_token %}
               {% if request.user.seeker_profile %}
-                {% if not request.user.seeker_profile.is_profile_complete %}
-                <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
-                {% elif selected_applied %}
-                <p id="alreadyAppliedMessage" class="text-success">You have already applied to this job.</p>
-                {% endif %}
+                <p class="text-danger" {% if request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+                <p id="alreadyAppliedMessage" class="text-success" {% if not selected_applied %}hidden{% endif %}>You have already applied to this job.</p>
                 <textarea id="noteField" class="form-control mb-3" name="note" required
-                placeholder="Write a personalized note..." {% if selected_applied %}hidden{% endif %}></textarea>
-                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied %}hidden{% endif %}>Apply</button>
+                placeholder="Write a personalized note..." {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}></textarea>
+                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Apply</button>
               {% endif %}
             </form>
           </div>
@@ -150,6 +155,10 @@
     </div>
   </div>
   <br>
+
+  <!-- leaflet map -->
+  <div id="map" class="mb-3" style="height:400px;width:100%;"></div>
+  
   {% if request.user.is_authenticated and request.user.recruiter_profile %}
   <div class="d-flex justify-content-end gap-2 mb-3">
       <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
@@ -231,7 +240,8 @@
       }
     }
 
-    document.querySelectorAll(".job-item").forEach(btn => {
+    jobButtons = document.querySelectorAll(".job-item");
+    jobButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-job-id");
         const job = jobsById.get(String(id));
@@ -240,7 +250,26 @@
         renderJob(job);
       });
     });
+
+    const map = L.map("map").setView([33.7490, -84.3880], 10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      // maxZoom: 19, // I don't think we need this
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    for (let job of jobsById.values()) {
+      const m = L.marker([job.latitude, job.longitude]).addTo(map)
+      m.bindPopup(`<b>${job.title}</b><br>${job.company}`).openPopup();
+      m.on('click', () => {
+        for (let btn of jobButtons) {
+          if (btn.getAttribute("data-job-id") === String(job.id)) {
+            btn.click();
+            break;
+          }
+        }
+      });
+    }
   })();
+
 </script>
 
 {% endblock %}

@@ -7,6 +7,8 @@ class Job(models.Model):
     description = models.TextField()
     skills = models.TextField(blank=True)
     location = models.TextField(blank=True)
+    latitude = models.FloatField(blank=True, default=0.0)
+    longitude = models.FloatField(blank=True, default=0.0)
     salary = models.IntegerField(default=0)
     remote = models.BooleanField(default=False)
     visa_sponsorship = models.BooleanField(default=False)
