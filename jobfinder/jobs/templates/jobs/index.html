@@ -72,9 +72,19 @@
   </form>
 
   <div class="row g-3">
-    <!-- LEFT: Scrollable job list -->
+    
+    <!-- LEFT: job list/map -->
     <div class="col-12 col-lg-4">
-      <div class="card">
+
+      <!-- view toggle -->
+      <div class="input-group mb-3">
+        <button type="button" id="listButton" class="btn btn-outline-secondary">List</button>
+        <!-- need to select map by default so it renders correctly -->
+        <button type="button" id="mapButton" class="btn btn-secondary">Map</button>
+      </div>
+
+      <!-- list view -->
+      <div class="card" id="listView" hidden>
         <div class="card-header">
           <strong>Jobs</strong>
           <span class="text-muted">({{ jobs|length }})</span>
@@ -98,11 +108,16 @@
           {% endif %}
         </div>
       </div>
+
+      <!-- leaflet map -->
+       <div class="card" id="mapView">
+         <div id="map"style="height: 400px;"></div>
+       </div>
     </div>
 
     <!-- RIGHT: Job detail -->
     <div class="col-12 col-lg-8">
-      <div class="card h-100">
+      <div class="card">
         <div class="card-header">
           <div class="d-flex flex-column">
             <span class="h5 mb-0" id="jobTitle">
@@ -139,14 +154,11 @@
             <form id="applyForm" method="post" action="{% url 'jobs.apply' job_id=selected.id %}">
               {% csrf_token %}
               {% if request.user.seeker_profile %}
-                {% if not request.user.seeker_profile.is_profile_complete %}
-                <p class="text-danger">Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
-                {% elif selected_applied %}
-                <p id="alreadyAppliedMessage" class="text-success">You have already applied to this job.</p>
-                {% endif %}
+                <p class="text-danger" {% if request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
+                <p id="alreadyAppliedMessage" class="text-success" {% if not selected_applied %}hidden{% endif %}>You have already applied to this job.</p>
                 <textarea id="noteField" class="form-control mb-3" name="note" required
-                placeholder="Write a personalized note..." {% if selected_applied %}hidden{% endif %}></textarea>
-                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied %}hidden{% endif %}>Apply</button>
+                placeholder="Write a personalized note..." {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}></textarea>
+                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Apply</button>
               {% endif %}
             </form>
           </div>
@@ -159,9 +171,6 @@
   </div>
   <br>
 
-  <!-- leaflet map -->
-  <div id="map" class="mb-3" style="height:400px;width:100%;"></div>
-  
   {% if request.user.is_authenticated and request.user.recruiter_profile %}
   <div class="d-flex justify-content-end gap-2 mb-3">
       <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
@@ -251,17 +260,16 @@
         if (!job) return;
         setActive(btn);
         renderJob(job);
+       map.setView([job.latitude, job.longitude], 10); // focus map on selected job
       });
     });
-
-    const map = L.map("map").setView([33.7490, -84.3880], 10);
+    const map = L.map("map"); // initial location doesn't work
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       // maxZoom: 19, // I don't think we need this
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
     for (let job of jobsById.values()) {
       const m = L.marker([job.latitude, job.longitude]).addTo(map)
-      console.log(job.latitude, job.longitude);
       m.bindPopup(`<b>${job.title}</b><br>${job.company}`).openPopup();
       m.on('click', () => {
         for (let btn of jobButtons) {
@@ -272,27 +280,33 @@
         }
       });
     }
+    map.setView([jobs[0].latitude, jobs[0].longitude], 10)
 
+    const listButton = document.getElementById("listButton");
+    const mapButton = document.getElementById("mapButton");
+    const listView = document.getElementById("listView");
+    const mapView = document.getElementById("mapView");
+
+    listButton.addEventListener("click", () => {
+      listView.hidden = false;
+      mapView.hidden = true;
+      // toggle un/selected button styles
+      listButton.classList.remove("btn-outline-secondary");
+      listButton.classList.add("btn-secondary");
+      mapButton.classList.remove("btn-secondary");
+      mapButton.classList.add("btn-outline-secondary");
+    });
+
+    mapButton.addEventListener("click", () => {
+      listView.hidden = true;
+      mapView.hidden = false;
+      listButton.classList.remove("btn-secondary");
+      listButton.classList.add("btn-outline-secondary");
+      mapButton.classList.remove("btn-outline-secondary");
+      mapButton.classList.add("btn-secondary");
+    });
   })();
 
-  
-  /*document.addEventListener('DOMContentLoaded', () => {
-    const map = L.map('map').setView([33.7490, -84.3880], 10);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map);
-
-    if (typeof jobsById !== 'undefined') {
-      jobsById.forEach(job => {
-        if (job.lat != null && job.lng != null) {
-          const m = L.marker([job.lat, job.lng]).addTo(map);
-          m.on('click', () => {
-            renderJob(job);
-          });
-        }
-      });
-    }
-  });*/
 </script>
 
 {% endblock %}

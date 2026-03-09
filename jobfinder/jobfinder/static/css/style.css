@@ -844,3 +844,9 @@ body {
   .navbar-right .nav-link:last-of-type { display: inline-block; }
   .nav-button { display: inline-block; }
 }
+
+#postJobMap {
+  height: 350px;
+  width: 100%;
+  border-radius: 8px;
+}

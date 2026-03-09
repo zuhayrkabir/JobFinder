@@ -4,7 +4,7 @@ from .models import Job
 class JobForm(forms.ModelForm):
     class Meta:
         model = Job
-        fields = ["title", "description", "skills", "location", "salary", "remote", "visa_sponsorship"]
+        fields = ["title", "description", "skills", "location", "salary", "remote", "visa_sponsorship","latitude", "longitude",]
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-control"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 6}),
@@ -14,3 +14,5 @@ class JobForm(forms.ModelForm):
             "remote": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "visa_sponsorship": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
+        latitude = forms.FloatField(required=False, widget=forms.HiddenInput())
+        longitude = forms.FloatField(required=False, widget=forms.HiddenInput())
