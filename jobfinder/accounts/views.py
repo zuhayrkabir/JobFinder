@@ -190,7 +190,8 @@ def _tokenize_keywords(text: str) -> set[str]:
         "and", "or", "the", "a", "an", "to", "of", "in", "for", "with", "on", "at", "by",
         "is", "are", "be", "as", "from", "this", "that",
     }
-    return {t for t in tokens if len(t) > 1 and t not in stop}
+    keep_single = {"c", "r"}  # important 1-letter language skills
+    return {t for t in tokens if (len(t) > 1 or t in keep_single) and t not in stop}
 
 
 @login_required

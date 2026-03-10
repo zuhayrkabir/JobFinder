@@ -7,6 +7,19 @@ from .forms import JobForm
 from accounts.models import JobSeeker, Recruiter
 from applications.models import Application
 from django.contrib.auth.decorators import login_required
+import re
+
+
+def _tokenize_keywords(text: str) -> set[str]:
+    if not text:
+        return set()
+    tokens = re.findall(r"[A-Za-z0-9\+#\.]+", text.lower())
+    stop = {
+        "and", "or", "the", "a", "an", "to", "of", "in", "for", "with", "on", "at", "by",
+        "is", "are", "be", "as", "from", "this", "that",
+    }
+    keep_single = {"c", "r"}  # important 1-letter language skills
+    return {t for t in tokens if (len(t) > 1 or t in keep_single) and t not in stop}
 
 def index(request):
     
@@ -21,6 +34,7 @@ def index(request):
     filter_onsite = request.GET.get("filter_onsite") == "on"
     filter_remote = request.GET.get("filter_remote") == "on"
     filter_visa = request.GET.get("filter_visa") == "on"
+    filter_recommendations = request.GET.get("filter_recommendations") == "on"
 
     jobs_qs = Job.objects.select_related("recruiter")
 
@@ -53,6 +67,26 @@ def index(request):
 
     jobs = list(jobs_qs.order_by("-id")) # can also do "title"
 
+    # JobSeeker recommendations (top 3 by skill overlap)
+    is_jobseeker = request.user.is_authenticated and hasattr(request.user, "seeker_profile")
+    if filter_recommendations and is_jobseeker:
+        seeker_skills = _tokenize_keywords(getattr(request.user.seeker_profile, "skills", "") or "")
+        if seeker_skills:
+            scored = []
+            for j in jobs:
+                job_skills = _tokenize_keywords(getattr(j, "skills", "") or "")
+                score = len(seeker_skills.intersection(job_skills))
+                if score > 0:
+                    scored.append((score, j))
+            scored.sort(key=lambda x: (-x[0], x[1].id))
+            top = scored[:3]
+            jobs = []
+            for score, j in top:
+                setattr(j, "match_score", score)
+                jobs.append(j)
+        else:
+            jobs = []
+
     # pick a default selected job (first in list)
     selected = jobs[0] if jobs else None
 
@@ -71,6 +105,7 @@ def index(request):
             "remote": job.remote,
             "visa_sponsorship": job.visa_sponsorship,
             "already_applied": request.user.is_authenticated and Application.objects.filter(applicant__user=request.user, job=job).exists(),
+            "match_score": getattr(job, "match_score", 0),
             "latitude": job.latitude,
             "longitude": job.longitude,
         }
@@ -92,6 +127,8 @@ def index(request):
         "filter_onsite": filter_onsite,
         "filter_remote": filter_remote,
         "filter_visa": filter_visa,
+        "filter_recommendations": filter_recommendations,
+        "is_jobseeker": is_jobseeker,
     }
     
     if not request.GET.dict(): # if no filter, set equivalent defaults to help user
