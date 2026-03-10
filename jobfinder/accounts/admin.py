@@ -61,7 +61,7 @@ class LinkInline(admin.TabularInline):
 
 @admin.register(JobSeeker)
 class JobSeekerProfileAdmin(admin.ModelAdmin):
-    list_display = ("user_email", "headline", "location")
+    list_display = ("user_email", "headline", "location", "latitude", "longitude",)
     list_display_links = ("user_email",)
     search_fields = ("user__email", "headline", "location", "skills")
     inlines = [ExperienceInline, EducationInline, ProjectInline, LinkInline]

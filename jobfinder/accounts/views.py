@@ -108,6 +108,9 @@ def jobseeker_profile_edit(request):
             and project_formset.is_valid()
             and link_formset.is_valid()
         ):
+            profile.latitude = request.POST.get("latitude")
+            profile.longitude = request.POST.get("longitude")
+            profile.save()
             with transaction.atomic():
                 request.user.first_name = first_name_value
                 request.user.last_name = last_name_value
