@@ -31,8 +31,8 @@ class JobSeeker(models.Model):
     headline = models.CharField(max_length=255, blank=True)
     skills = models.TextField(blank=True)
     location = models.CharField(max_length=255, blank=True)
-    latitude = models.FloatField(null=True, blank=True)
-    longitude = models.FloatField(null=True, blank=True)
+    latitude = models.FloatField(default=0.0,null=True, blank=True)
+    longitude = models.FloatField(default=0.0,null=True, blank=True)
 
     @property
     def is_profile_complete(self):

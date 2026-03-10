@@ -115,30 +115,7 @@ def jobseeker_profile_edit(request):
                 request.user.first_name = first_name_value
                 request.user.last_name = last_name_value
                 request.user.save(update_fields=["first_name", "last_name"])
-
-                jobseeker = form.save(commit=False)
-
-                location_text = (jobseeker.location or "").strip()
-                if location_text:
-                    try:
-                        geolocator = Nominatim(user_agent="buzzmatch_jobseeker_profile")
-                        geo = geolocator.geocode(location_text)
-                        if geo:
-                            jobseeker.latitude = geo.latitude
-                            jobseeker.longitude = geo.longitude
-                        else:
-                            jobseeker.latitude = None
-                            jobseeker.longitude = None
-                    except Exception:
-                        jobseeker.latitude = None
-                        jobseeker.longitude = None
-                else:
-                    jobseeker.latitude = None
-                    jobseeker.longitude = None
-
-                jobseeker.save()
-                form.save_m2m()
-
+                form.save()
                 experience_formset.save()
                 education_formset.save()
                 project_formset.save()
