@@ -2,7 +2,11 @@
 {% block content %}
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
 
 
 <div style="max-width:1200px; margin:0 auto; padding:10px 0;">
@@ -394,43 +398,40 @@
       markerLayer.clearLayers();
 
       const threshold = milesToDeg(thresholdMiles);
-      const assigned  = new Array(valid.length).fill(-1); // cluster index per candidate
-      const clusters  = []; // array of { members[], center }
+      const assigned  = new Array(valid.length).fill(-1);
+      const clusters  = [];
 
-      // --- Pass 1: assign each candidate to an existing cluster whose
-      //     current centroid is within threshold, or start a new one ---
       for (let i = 0; i < valid.length; i++) {
-        let bestCluster = -1;
-        let bestDist    = Infinity;
+        if (assigned[i] !== -1) continue;
 
-        for (let k = 0; k < clusters.length; k++) {
-          const d = manhattanDeg(valid[i], clusters[k].center);
-          if (d <= threshold && d < bestDist) {
-            bestDist    = d;
-            bestCluster = k;
+        const idx = clusters.length;
+        clusters.push({
+          members: [valid[i]],
+          center: { latitude: valid[i].latitude, longitude: valid[i].longitude }
+        });
+        assigned[i] = idx;
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let j = 0; j < valid.length; j++) {
+            if (assigned[j] !== -1) continue;
+            const d = manhattanDeg(valid[j], clusters[idx].center);
+            if (d <= threshold) {
+              clusters[idx].members.push(valid[j]);
+              assigned[j] = idx;
+              const m = clusters[idx].members;
+              clusters[idx].center = {
+                latitude:  m.reduce((s, c) => s + c.latitude,  0) / m.length,
+                longitude: m.reduce((s, c) => s + c.longitude, 0) / m.length,
+              };
+              changed = true;
+            }
           }
-        }
-
-        if (bestCluster === -1) {
-          // No nearby cluster — start a new one seeded at this candidate
-          clusters.push({
-            members: [valid[i]],
-            center: { latitude: valid[i].latitude, longitude: valid[i].longitude }
-          });
-          assigned[i] = clusters.length - 1;
-        } else {
-          clusters[bestCluster].members.push(valid[i]);
-          assigned[i] = bestCluster;
-          // Recompute centroid after adding the new member
-          const m = clusters[bestCluster].members;
-          clusters[bestCluster].center = {
-            latitude:  m.reduce((s, c) => s + c.latitude,  0) / m.length,
-            longitude: m.reduce((s, c) => s + c.longitude, 0) / m.length,
-          };
         }
       }
 
-      // --- Always draw individual markers ---
+      // Always draw individual markers
       for (const c of valid) {
         L.marker([c.latitude, c.longitude])
           .bindPopup(`
@@ -441,7 +442,7 @@
           .addTo(markerLayer);
       }
 
-      // --- Draw cluster circles + count badges ---
+      // Draw cluster circles + count badges
       for (const cluster of clusters) {
         const { members, center } = cluster;
         const lat = center.latitude;
@@ -485,7 +486,6 @@
       }
     }
 
-    // Fit map to all candidates on load
     if (valid.length > 0) {
       const bounds = valid.map(c => [c.latitude, c.longitude]);
       map.fitBounds(bounds, { padding: [30, 30] });
