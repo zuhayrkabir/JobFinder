@@ -81,6 +81,14 @@
           <input class="form-check-input" type="checkbox" name="filter_visa" id="filterVisa" {% if filter_visa %}checked{% endif %}>
           <label class="form-check-label" for="filterVisa">Available</label>
         </div>
+
+        {% if is_jobseeker %}
+          <label for="form_other" class="mt-2">Other</label>
+          <div class="form-check" id="form_other">
+            <input class="form-check-input" type="checkbox" name="filter_recommendations" id="filterRecommendations" {% if filter_recommendations %}checked{% endif %}>
+            <label class="form-check-label" for="filterRecommendations">Recommendations by Skills</label>
+          </div>
+        {% endif %}
       </div> <!-- /dropdown -->
     </div>
   </form>
@@ -92,13 +100,12 @@
 
       <!-- view toggle -->
       <div class="input-group mb-3">
-        <button type="button" id="listButton" class="btn btn-outline-secondary">List</button>
-        <!-- need to select map by default so it renders correctly -->
-        <button type="button" id="mapButton" class="btn btn-secondary">Map</button>
+        <button type="button" id="listButton" class="btn btn-secondary">List</button>
+        <button type="button" id="mapButton" class="btn btn-outline-secondary">Map</button>
       </div>
 
       <!-- list view -->
-      <div class="card" id="listView" hidden>
+      <div class="card" id="listView">
         <div class="card-header">
           <strong>Jobs</strong>
           <span class="text-muted">({{ jobs|length }})</span>
@@ -115,6 +122,11 @@
                 <div class="small {% if selected and job.id == selected.id %}text-white-50{% else %}text-muted{% endif %}">
                   {{ job.recruiter.company_name }}
                 </div>
+                {% if filter_recommendations %}
+                  <div class="small {% if selected and job.id == selected.id %}text-white-50{% else %}text-muted{% endif %}">
+                    {{ job.match_score|default:"0" }} matching skill{{ job.match_score|pluralize }}
+                  </div>
+                {% endif %}
               </button>
             {% endfor %}
           {% else %}
@@ -124,7 +136,7 @@
       </div>
 
       <!-- leaflet map -->
-       <div class="card" id="mapView">
+       <div class="card" id="mapView" hidden>
          <div id="map"style="height: 400px;"></div>
        </div>
     </div>
@@ -226,13 +238,17 @@
     function setActive(button) {
       document.querySelectorAll(".job-item.active").forEach(el => {
         el.classList.remove("active");
-        const small = el.querySelector(".small");
-        if (small) { small.classList.remove("text-white-50"); small.classList.add("text-muted"); }
+        el.querySelectorAll(".small").forEach(small => {
+          small.classList.remove("text-white-50");
+          small.classList.add("text-muted");
+        });
       });
 
       button.classList.add("active");
-      const small = button.querySelector(".small");
-      if (small) { small.classList.remove("text-muted"); small.classList.add("text-white-50"); }
+      button.querySelectorAll(".small").forEach(small => {
+        small.classList.remove("text-muted");
+        small.classList.add("text-white-50");
+      });
     }
 
     // Preserve line breaks / HTML injection sanitize
@@ -283,6 +299,7 @@
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
     for (let job of jobsById.values()) {
+      if (job.latitude == null || job.longitude == null) continue;
       const m = L.marker([job.latitude, job.longitude]).addTo(map)
       m.bindPopup(`<b>${job.title}</b><br>${job.company}`).openPopup();
       m.on('click', () => {
@@ -294,7 +311,11 @@
         }
       });
     }
-    map.setView([jobs[0].latitude, jobs[0].longitude], 10)
+    if (jobs.length > 0 && jobs[0].latitude != null && jobs[0].longitude != null) {
+      map.setView([jobs[0].latitude, jobs[0].longitude], 10)
+    } else {
+      map.setView([33.7490, -84.3880], 10) // fallback (Atlanta)
+    }
 
     const listButton = document.getElementById("listButton");
     const mapButton = document.getElementById("mapButton");
@@ -314,6 +335,7 @@
     mapButton.addEventListener("click", () => {
       listView.hidden = true;
       mapView.hidden = false;
+      setTimeout(() => map.invalidateSize(), 0);
       listButton.classList.remove("btn-secondary");
       listButton.classList.add("btn-outline-secondary");
       mapButton.classList.remove("btn-outline-secondary");
