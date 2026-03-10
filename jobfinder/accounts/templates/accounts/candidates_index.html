@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
 
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+
+
 <div style="max-width:1200px; margin:0 auto; padding:10px 0;">
   <div style="display:flex; gap:16px; align-items:flex-start;">
 
@@ -159,6 +166,42 @@
           </div>
         </div>
       </div>
+
+
+
+            <div style="
+        border:1px solid #ddd;
+        border-radius:12px;
+        background:white;
+        margin-bottom:12px;
+        overflow:hidden;
+      ">
+        <div style="padding:14px; border-bottom:1px solid #eee; font-weight:800; font-size:16px;">
+          Applicant Map
+        </div>
+
+        <div style="padding:14px; border-bottom:1px solid #eee; background:white;">
+          <label for="radiusSlider" style="font-weight:600; display:block; margin-bottom:8px;">
+            Cluster Radius: <span id="radiusValue">5</span> miles
+          </label>
+          <input
+            type="range"
+            id="radiusSlider"
+            min="1"
+            max="10000"
+            step="1"
+            value="5"
+            style="width:100%;"
+          >
+        </div>
+
+        <div id="candidateMap" style="height:420px;"></div>
+      </div>
+
+
+
+
+
 
       <!-- Cards -->
       <div style="display:flex; flex-direction:column; gap:12px;">
@@ -325,7 +368,210 @@
   </div>
 </div>
 
+<script id="candidatesData" type="application/json">
+  {{ candidates_json|safe }}
+</script>
+
 <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dataEl = document.getElementById("candidatesData");
+    if (!dataEl) return;
+
+    let candidates = [];
+    try {
+      candidates = JSON.parse(dataEl.textContent);
+    } catch (e) {
+      console.error("JSON parse failed:", e);
+      return;
+    }
+
+    const mapEl = document.getElementById("candidateMap");
+    if (!mapEl || typeof L === "undefined") return;
+
+    const radiusSlider = document.getElementById("radiusSlider");
+    const radiusValue = document.getElementById("radiusValue");
+
+    const map = L.map("candidateMap");
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const markerLayer = L.layerGroup().addTo(map);
+    const clusterLayer = L.layerGroup().addTo(map);
+
+    const validCandidates = candidates.filter(candidate =>
+      candidate.latitude != null &&
+      candidate.longitude != null &&
+      !(candidate.latitude === 0 && candidate.longitude === 0)
+    );
+
+    function haversineMiles(lat1, lon1, lat2, lon2) {
+      const R = 3958.8;
+      const toRad = deg => deg * Math.PI / 180;
+
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) ** 2;
+
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function averageLatLng(clusterMembers) {
+      let latSum = 0;
+      let lngSum = 0;
+
+      for (const member of clusterMembers) {
+        latSum += member.latitude;
+        lngSum += member.longitude;
+      }
+
+      return {
+        lat: latSum / clusterMembers.length,
+        lng: lngSum / clusterMembers.length
+      };
+    }
+
+    function addCandidateMarkers() {
+      markerLayer.clearLayers();
+
+      for (const candidate of validCandidates) {
+        const marker = L.marker([candidate.latitude, candidate.longitude]);
+
+        marker.bindPopup(`
+          <b>${candidate.name || "Candidate"}</b><br>
+          ${candidate.location || "No location"}<br>
+          <small>${candidate.skills || "No skills listed"}</small>
+        `);
+
+        marker.addTo(markerLayer);
+      }
+    }
+
+    function buildClusters(radiusMiles) {
+      clusterLayer.clearLayers();
+
+      const visited = new Set();
+      const clusters = [];
+
+      for (let i = 0; i < validCandidates.length; i++) {
+        if (visited.has(i)) continue;
+
+        const base = validCandidates[i];
+        const cluster = [base];
+        visited.add(i);
+
+        for (let j = i + 1; j < validCandidates.length; j++) {
+          if (visited.has(j)) continue;
+
+          const other = validCandidates[j];
+          const dist = haversineMiles(
+            base.latitude, base.longitude,
+            other.latitude, other.longitude
+          );
+
+          if (dist <= radiusMiles) {
+            cluster.push(other);
+            visited.add(j);
+          }
+        }
+
+        clusters.push(cluster);
+      }
+
+      for (const cluster of clusters) {
+        if (cluster.length < 2) continue;
+
+        const center = averageLatLng(cluster);
+
+        const circle = L.circle([center.lat, center.lng], {
+          radius: radiusMiles * 1609.34,
+          color: "#6f42c1",
+          fillColor: "#6f42c1",
+          fillOpacity: 0.15,
+          weight: 2
+        }).addTo(clusterLayer);
+
+        const namesHtml = cluster
+          .map(c => `<li>${c.name || "Candidate"} — ${c.location || "No location"}</li>`)
+          .join("");
+
+        const popupHtml = `
+          <b>Applicant Cluster</b><br>
+          ${cluster.length} candidate(s) within ${radiusMiles} mile(s).<br><br>
+          <ul style="padding-left:18px; margin:0;">
+            ${namesHtml}
+          </ul>
+        `;
+
+        circle.bindPopup(popupHtml);
+
+        const countIcon = L.divIcon({
+          className: "custom-cluster-label",
+          html: `
+            <div style="
+              background:#6f42c1;
+              color:white;
+              width:34px;
+              height:34px;
+              border-radius:50%;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              font-weight:bold;
+              font-size:14px;
+              border:2px solid white;
+              box-shadow:0 1px 6px rgba(0,0,0,0.25);
+            ">
+              ${cluster.length}
+            </div>
+          `,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17]
+        });
+
+        const countMarker = L.marker([center.lat, center.lng], {
+          icon: countIcon
+        }).addTo(clusterLayer);
+
+        countMarker.bindPopup(popupHtml);
+      }
+    }
+
+    function fitMapToCandidates() {
+      const bounds = [];
+
+      for (const candidate of validCandidates) {
+        bounds.push([candidate.latitude, candidate.longitude]);
+      }
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [30, 30] });
+      } else {
+        map.setView([33.7490, -84.3880], 10);
+      }
+    }
+
+    function updateClusters() {
+      const radiusMiles = parseInt(radiusSlider.value, 10);
+      radiusValue.textContent = radiusMiles;
+      buildClusters(radiusMiles);
+    }
+
+    addCandidateMarkers();
+    fitMapToCandidates();
+    updateClusters();
+
+    radiusSlider.addEventListener("input", updateClusters);
+
+    setTimeout(() => map.invalidateSize(), 150);
+  });
+
   function toggleCandidateMore(userId) {
     const el = document.getElementById("candidate-more-" + userId);
     const toggle = document.getElementById("candidate-toggle-" + userId);
@@ -335,17 +581,12 @@
     if (toggle) toggle.textContent = isHidden ? "View less" : "View more";
   }
 
-  // Auto-expand cards when filtering by project keyword.
   document.addEventListener("DOMContentLoaded", function () {
     const project = "{{ selected_project|escapejs }}";
     if (!project) return;
-    const ids = [
-      {% for c in candidates %}
-        "{{ c.user.id }}",
-      {% endfor %}
-    ];
-    ids.forEach(function (id) {
-      toggleCandidateMore(id);
+
+    document.querySelectorAll("[id^='candidate-more-']").forEach(el => {
+      el.style.display = "block";
     });
   });
 </script>

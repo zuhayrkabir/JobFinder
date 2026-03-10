@@ -9,6 +9,8 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.http import Http404
 
+from geopy.geocoders import Nominatim
+
 from .models import JobSeeker, Recruiter
 from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, LinkFormSet, RecruiterForm
 
@@ -110,7 +112,30 @@ def jobseeker_profile_edit(request):
                 request.user.first_name = first_name_value
                 request.user.last_name = last_name_value
                 request.user.save(update_fields=["first_name", "last_name"])
-                form.save()
+
+                jobseeker = form.save(commit=False)
+
+                location_text = (jobseeker.location or "").strip()
+                if location_text:
+                    try:
+                        geolocator = Nominatim(user_agent="buzzmatch_jobseeker_profile")
+                        geo = geolocator.geocode(location_text)
+                        if geo:
+                            jobseeker.latitude = geo.latitude
+                            jobseeker.longitude = geo.longitude
+                        else:
+                            jobseeker.latitude = None
+                            jobseeker.longitude = None
+                    except Exception:
+                        jobseeker.latitude = None
+                        jobseeker.longitude = None
+                else:
+                    jobseeker.latitude = None
+                    jobseeker.longitude = None
+
+                jobseeker.save()
+                form.save_m2m()
+
                 experience_formset.save()
                 education_formset.save()
                 project_formset.save()
@@ -140,7 +165,6 @@ def jobseeker_profile_edit(request):
             "last_name_value": last_name_value,
         },
     )
-
 
 @login_required
 def recruiter_profile_edit(request):
@@ -180,6 +204,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from jobs.models import Job
 import re
+import json
 
 
 def _tokenize_keywords(text: str) -> set[str]:
@@ -277,21 +302,33 @@ def candidates_index(request):
     # For MVP, do a simple “popular skills” list or keep skill as text input.
     popular_skills = ["Python", "Java", "C++", "React", "Django", "SQL"]
 
+
+    
+    
+    candidates_payload = [
+        {
+            "id": c.user.id,
+            "name": c.user.get_full_name() or c.user.email,
+            "location": c.location or "",
+            "latitude": c.latitude,
+            "longitude": c.longitude,
+            "skills": c.skills or "",
+        }
+        for c in qs
+    ]
+
     return render(request, "accounts/candidates_index.html", {
         "candidates": qs,
         "locations": locations,
         "popular_skills": popular_skills,
-
-        # keep selections so UI stays “sticky”
         "selected_location": location,
         "selected_skill": skill,
         "selected_project": project,
         "saved_filters": saved_filters,
-
-        # recommendation
         "jobs": recruiter_jobs,
         "selected_recommendation": recommendation_job_id,
         "selected_job": selected_job,
+        "candidates_json": json.dumps(candidates_payload),
     })
 
 
