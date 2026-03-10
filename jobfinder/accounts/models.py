@@ -27,6 +27,8 @@ class JobSeeker(models.Model):
     headline = models.CharField(max_length=255, blank=True)
     skills = models.TextField(blank=True)
     location = models.CharField(max_length=100, blank=True)
+    latitude = models.FloatField(blank=True, default=0.0)
+    longitude = models.FloatField(blank=True, default=0.0)
     # TODO: maybe add resume?
     
     @property

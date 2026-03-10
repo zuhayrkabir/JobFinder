@@ -1,4 +1,5 @@
 import json
+import math
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Q
 from requests import request
@@ -7,6 +8,23 @@ from .forms import JobForm
 from accounts.models import JobSeeker, Recruiter
 from applications.models import Application
 from django.contrib.auth.decorators import login_required
+
+def haversine_miles(lat1, lon1, lat2, lon2):
+    # Radius of Earth in miles
+    R = 3958.8
+
+    lat1 = math.radians(float(lat1))
+    lon1 = math.radians(float(lon1))
+    lat2 = math.radians(float(lat2))
+    lon2 = math.radians(float(lon2))
+
+    dlat = lat2 - lat1
+    dlon = lon2 - lon1
+
+    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    c = 2 * math.asin(math.sqrt(a))
+
+    return R * c
 
 def index(request):
     
@@ -18,6 +36,7 @@ def index(request):
     filter_location = request.GET.get("filter_location") == "on"
     min_salary = request.GET.get("min_salary")
     max_salary = request.GET.get("max_salary")
+    max_distance = request.GET.get("max_distance")
     filter_onsite = request.GET.get("filter_onsite") == "on"
     filter_remote = request.GET.get("filter_remote") == "on"
     filter_visa = request.GET.get("filter_visa") == "on"
@@ -52,6 +71,32 @@ def index(request):
     jobs_qs = jobs_qs.filter(filter)
 
     jobs = list(jobs_qs.order_by("-id")) # can also do "title"
+    if max_distance:
+        try:
+            max_distance_value = float(max_distance)
+
+            if (
+                request.user.is_authenticated
+                and hasattr(request.user, "seeker_profile")
+                and request.user.seeker_profile.latitude is not None
+                and request.user.seeker_profile.longitude is not None
+            ):
+                user_lat = request.user.seeker_profile.latitude
+                user_lng = request.user.seeker_profile.longitude
+
+                filtered_jobs = []
+                for job in jobs:
+                    if job.latitude is None or job.longitude is None:
+                        continue
+
+                    distance = haversine_miles(user_lat, user_lng, job.latitude, job.longitude)
+                    if distance <= max_distance_value:
+                        filtered_jobs.append(job)
+
+                jobs = filtered_jobs
+
+        except (TypeError, ValueError):
+            pass
 
     # pick a default selected job (first in list)
     selected = jobs[0] if jobs else None
@@ -92,6 +137,7 @@ def index(request):
         "filter_onsite": filter_onsite,
         "filter_remote": filter_remote,
         "filter_visa": filter_visa,
+        "max_distance": max_distance or "",
     }
     
     if not request.GET.dict(): # if no filter, set equivalent defaults to help user
