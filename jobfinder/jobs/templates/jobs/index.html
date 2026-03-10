@@ -259,6 +259,8 @@
                 .replaceAll("\n", "<br>");
     }
 
+    let profileCreated = {{ request.user.seeker_profile.is_profile_complete|yesno:"true,false" }};
+
     function renderJob(job) {
       titleEl.textContent = job.title || "";
       companyEl.textContent = job.company || "";
@@ -271,7 +273,11 @@
       remoteEl.innerHTML = job.remote ? "Yes" : "No";
       visaEl.innerHTML = job.visa_sponsorship ? "Yes" : "No";
       applyForm.action = "{% url 'jobs.apply' job_id=0 %}".replace("/0", `/${job.id}`);
-      if (job.already_applied) {
+      if (!profileCreated) {
+        alreadyAppliedMessage.hidden = true;
+        noteField.hidden = true;
+        submitButton.hidden = true;
+      } else if (job.already_applied) {
         alreadyAppliedMessage.hidden = false;
         noteField.hidden = true;
         submitButton.hidden = true;
