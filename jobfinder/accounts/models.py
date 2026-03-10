@@ -23,7 +23,11 @@ class CustomUser(AbstractUser):
     objects = UserManager()
 
 class JobSeeker(models.Model):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="seeker_profile"
+    )    
     headline = models.CharField(max_length=255, blank=True)
     skills = models.TextField(blank=True)
     location = models.CharField(max_length=255, blank=True)

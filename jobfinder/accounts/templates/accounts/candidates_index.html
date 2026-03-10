@@ -1,11 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
 
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-
 
 
 <div style="max-width:1200px; margin:0 auto; padding:10px 0;">
@@ -56,7 +53,7 @@
               {% endfor %}
             </select>
             <div style="margin-top:6px; font-size:12px; opacity:.7;">
-              Tip: this is MVP (skills are free-text). Later we’ll normalize skills.
+              Tip: this is MVP (skills are free-text). Later we'll normalize skills.
             </div>
           </div>
 
@@ -104,6 +101,7 @@
             Save Filter
           </button>
         </form>
+
         {% if saved_filters %}
           <div style="margin-top:12px;">
             <label style="display:block; font-size:13px; margin-bottom:6px;">Use a past filter</label>
@@ -167,9 +165,8 @@
         </div>
       </div>
 
-
-
-            <div style="
+      <!-- Map -->
+      <div style="
         border:1px solid #ddd;
         border-radius:12px;
         background:white;
@@ -179,29 +176,12 @@
         <div style="padding:14px; border-bottom:1px solid #eee; font-weight:800; font-size:16px;">
           Applicant Map
         </div>
-
         <div style="padding:14px; border-bottom:1px solid #eee; background:white;">
-          <label for="radiusSlider" style="font-weight:600; display:block; margin-bottom:8px;">
-            Cluster Radius: <span id="radiusValue">5</span> miles
-          </label>
-          <input
-            type="range"
-            id="radiusSlider"
-            min="1"
-            max="10000"
-            step="1"
-            value="5"
-            style="width:100%;"
-          >
+          <label for="radiusSlider" style="font-weight:600; display:block; margin-bottom:8px;">Cluster Radius: <span id="radiusValue">50</span> miles</label>
+          <input type="range" id="radiusSlider" min="1" max="1000" step="1" value="50" style="width:100%;">
         </div>
-
         <div id="candidateMap" style="height:420px;"></div>
       </div>
-
-
-
-
-
 
       <!-- Cards -->
       <div style="display:flex; flex-direction:column; gap:12px;">
@@ -264,11 +244,6 @@
                 >
                   View more
                 </a>
-
-                <!-- Later: message -->
-                <!-- <a class="nav-button" style="text-decoration:none;" href="{% url 'messaging:start_thread' %}?user_id={{ c.user.id }}">
-                  Message
-                </a> -->
               </div>
 
               <div
@@ -389,185 +364,143 @@
     if (!mapEl || typeof L === "undefined") return;
 
     const radiusSlider = document.getElementById("radiusSlider");
-    const radiusValue = document.getElementById("radiusValue");
+    const radiusValue  = document.getElementById("radiusValue");
 
     const map = L.map("candidateMap");
-
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
 
-    const markerLayer = L.layerGroup().addTo(map);
+    const markerLayer  = L.layerGroup().addTo(map);
     const clusterLayer = L.layerGroup().addTo(map);
 
-    const validCandidates = candidates.filter(candidate =>
-      candidate.latitude != null &&
-      candidate.longitude != null &&
-      !(candidate.latitude === 0 && candidate.longitude === 0)
+    const valid = candidates.filter(c =>
+      c.latitude != null && c.longitude != null &&
+      !(c.latitude === 0 && c.longitude === 0)
     );
 
-    function haversineMiles(lat1, lon1, lat2, lon2) {
-      const R = 3958.8;
-      const toRad = deg => deg * Math.PI / 180;
-
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-        Math.sin(dLon / 2) ** 2;
-
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
+    // Manhattan distance in degrees (lat + lng absolute difference)
+    function manhattanDeg(a, b) {
+      return Math.abs(a.latitude - b.latitude) + Math.abs(a.longitude - b.longitude);
     }
 
-    function averageLatLng(clusterMembers) {
-      let latSum = 0;
-      let lngSum = 0;
-
-      for (const member of clusterMembers) {
-        latSum += member.latitude;
-        lngSum += member.longitude;
-      }
-
-      return {
-        lat: latSum / clusterMembers.length,
-        lng: lngSum / clusterMembers.length
-      };
+    // Convert miles to degrees (rough: 1 deg ≈ 69 miles)
+    function milesToDeg(miles) {
+      return miles / 69;
     }
 
-    function addCandidateMarkers() {
+    function buildClusters(thresholdMiles) {
+      clusterLayer.clearLayers();
       markerLayer.clearLayers();
 
-      for (const candidate of validCandidates) {
-        const marker = L.marker([candidate.latitude, candidate.longitude]);
+      const threshold = milesToDeg(thresholdMiles);
+      const assigned  = new Array(valid.length).fill(-1); // cluster index per candidate
+      const clusters  = []; // array of { members[], center }
 
-        marker.bindPopup(`
-          <b>${candidate.name || "Candidate"}</b><br>
-          ${candidate.location || "No location"}<br>
-          <small>${candidate.skills || "No skills listed"}</small>
-        `);
+      // --- Pass 1: assign each candidate to an existing cluster whose
+      //     current centroid is within threshold, or start a new one ---
+      for (let i = 0; i < valid.length; i++) {
+        let bestCluster = -1;
+        let bestDist    = Infinity;
 
-        marker.addTo(markerLayer);
-      }
-    }
-
-    function buildClusters(radiusMiles) {
-      clusterLayer.clearLayers();
-
-      const visited = new Set();
-      const clusters = [];
-
-      for (let i = 0; i < validCandidates.length; i++) {
-        if (visited.has(i)) continue;
-
-        const base = validCandidates[i];
-        const cluster = [base];
-        visited.add(i);
-
-        for (let j = i + 1; j < validCandidates.length; j++) {
-          if (visited.has(j)) continue;
-
-          const other = validCandidates[j];
-          const dist = haversineMiles(
-            base.latitude, base.longitude,
-            other.latitude, other.longitude
-          );
-
-          if (dist <= radiusMiles) {
-            cluster.push(other);
-            visited.add(j);
+        for (let k = 0; k < clusters.length; k++) {
+          const d = manhattanDeg(valid[i], clusters[k].center);
+          if (d <= threshold && d < bestDist) {
+            bestDist    = d;
+            bestCluster = k;
           }
         }
 
-        clusters.push(cluster);
+        if (bestCluster === -1) {
+          // No nearby cluster — start a new one seeded at this candidate
+          clusters.push({
+            members: [valid[i]],
+            center: { latitude: valid[i].latitude, longitude: valid[i].longitude }
+          });
+          assigned[i] = clusters.length - 1;
+        } else {
+          clusters[bestCluster].members.push(valid[i]);
+          assigned[i] = bestCluster;
+          // Recompute centroid after adding the new member
+          const m = clusters[bestCluster].members;
+          clusters[bestCluster].center = {
+            latitude:  m.reduce((s, c) => s + c.latitude,  0) / m.length,
+            longitude: m.reduce((s, c) => s + c.longitude, 0) / m.length,
+          };
+        }
       }
 
+      // --- Always draw individual markers ---
+      for (const c of valid) {
+        L.marker([c.latitude, c.longitude])
+          .bindPopup(`
+            <b>${c.name || "Candidate"}</b><br>
+            ${c.location || "No location"}<br>
+            <small>${c.skills || "No skills listed"}</small>
+          `)
+          .addTo(markerLayer);
+      }
+
+      // --- Draw cluster circles + count badges ---
       for (const cluster of clusters) {
-        if (cluster.length < 2) continue;
-
-        const center = averageLatLng(cluster);
-
-        const circle = L.circle([center.lat, center.lng], {
-          radius: radiusMiles * 1609.34,
-          color: "#6f42c1",
-          fillColor: "#6f42c1",
-          fillOpacity: 0.15,
-          weight: 2
-        }).addTo(clusterLayer);
-
-        const namesHtml = cluster
-          .map(c => `<li>${c.name || "Candidate"} — ${c.location || "No location"}</li>`)
-          .join("");
+        const { members, center } = cluster;
+        const lat = center.latitude;
+        const lng = center.longitude;
 
         const popupHtml = `
-          <b>Applicant Cluster</b><br>
-          ${cluster.length} candidate(s) within ${radiusMiles} mile(s).<br><br>
-          <ul style="padding-left:18px; margin:0;">
-            ${namesHtml}
+          <b>${members.length === 1 ? "1 Candidate" : members.length + " Candidates"}</b><br>
+          <ul style="padding-left:16px; margin:6px 0 0;">
+            ${members.map(c => `<li><b>${c.name || "Candidate"}</b> — ${c.location || "No location"}</li>`).join("")}
           </ul>
         `;
 
-        circle.bindPopup(popupHtml);
+        if (members.length > 1) {
+          L.circle([lat, lng], {
+            radius:      thresholdMiles * 1609.34,
+            color:       "#6f42c1",
+            fillColor:   "#6f42c1",
+            fillOpacity: 0.12,
+            weight:      2,
+          }).bindPopup(popupHtml).addTo(clusterLayer);
+        }
 
-        const countIcon = L.divIcon({
-          className: "custom-cluster-label",
-          html: `
-            <div style="
-              background:#6f42c1;
-              color:white;
-              width:34px;
-              height:34px;
-              border-radius:50%;
-              display:flex;
-              align-items:center;
-              justify-content:center;
-              font-weight:bold;
-              font-size:14px;
-              border:2px solid white;
-              box-shadow:0 1px 6px rgba(0,0,0,0.25);
-            ">
-              ${cluster.length}
-            </div>
-          `,
-          iconSize: [34, 34],
-          iconAnchor: [17, 17]
+        const size = members.length > 1 ? 40 : 28;
+        const bg   = members.length > 1 ? "#6f42c1" : "#999";
+        const icon = L.divIcon({
+          className: "",
+          html: `<div style="
+            background:${bg}; color:white;
+            width:${size}px; height:${size}px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:bold; font-size:${members.length > 1 ? 14 : 11}px;
+            border:2px solid white; box-shadow:0 1px 6px rgba(0,0,0,0.3);
+          ">${members.length}</div>`,
+          iconSize:   [size, size],
+          iconAnchor: [size / 2, size / 2],
         });
 
-        const countMarker = L.marker([center.lat, center.lng], {
-          icon: countIcon
-        }).addTo(clusterLayer);
-
-        countMarker.bindPopup(popupHtml);
+        L.marker([lat, lng], { icon })
+          .bindPopup(popupHtml)
+          .addTo(clusterLayer);
       }
     }
 
-    function fitMapToCandidates() {
-      const bounds = [];
-
-      for (const candidate of validCandidates) {
-        bounds.push([candidate.latitude, candidate.longitude]);
-      }
-
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [30, 30] });
-      } else {
-        map.setView([33.7490, -84.3880], 10);
-      }
+    // Fit map to all candidates on load
+    if (valid.length > 0) {
+      const bounds = valid.map(c => [c.latitude, c.longitude]);
+      map.fitBounds(bounds, { padding: [30, 30] });
+    } else {
+      map.setView([33.7490, -84.3880], 5);
     }
 
-    function updateClusters() {
-      const radiusMiles = parseInt(radiusSlider.value, 10);
-      radiusValue.textContent = radiusMiles;
-      buildClusters(radiusMiles);
+    function update() {
+      const miles = parseInt(radiusSlider.value, 10);
+      radiusValue.textContent = miles;
+      buildClusters(miles);
     }
 
-    addCandidateMarkers();
-    fitMapToCandidates();
-    updateClusters();
-
-    radiusSlider.addEventListener("input", updateClusters);
+    radiusSlider.addEventListener("input", update);
+    update();
 
     setTimeout(() => map.invalidateSize(), 150);
   });
@@ -584,7 +517,6 @@
   document.addEventListener("DOMContentLoaded", function () {
     const project = "{{ selected_project|escapejs }}";
     if (!project) return;
-
     document.querySelectorAll("[id^='candidate-more-']").forEach(el => {
       el.style.display = "block";
     });
