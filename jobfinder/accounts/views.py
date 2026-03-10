@@ -131,6 +131,7 @@ def jobseeker_profile_edit(request):
                 request.user.first_name = first_name_value
                 request.user.last_name = last_name_value
                 request.user.save(update_fields=["first_name", "last_name"])
+                form.save()
 
                 jobseeker = form.save(commit=False)
 
