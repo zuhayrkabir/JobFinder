@@ -145,6 +145,9 @@ def jobseeker_profile_edit(request):
                     jobseeker.latitude = None
                     jobseeker.longitude = None
 
+                if jobseeker.latitude is not None and jobseeker.longitude is not None:
+                    jobseeker.location = f"{jobseeker.latitude:.6f}, {jobseeker.longitude:.6f}"
+
                 jobseeker.save()
 
                 experience_formset.save()
