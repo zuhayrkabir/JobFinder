@@ -1,6 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+
 <div style="max-width:1200px; margin:0 auto; padding:10px 0;">
   <div style="display:flex; gap:16px; align-items:flex-start;">
 
@@ -49,7 +57,7 @@
               {% endfor %}
             </select>
             <div style="margin-top:6px; font-size:12px; opacity:.7;">
-              Tip: this is MVP (skills are free-text). Later we’ll normalize skills.
+              Tip: this is MVP (skills are free-text). Later we'll normalize skills.
             </div>
           </div>
 
@@ -97,6 +105,7 @@
             Save Filter
           </button>
         </form>
+
         {% if saved_filters %}
           <div style="margin-top:12px;">
             <label style="display:block; font-size:13px; margin-bottom:6px;">Use a past filter</label>
@@ -160,6 +169,24 @@
         </div>
       </div>
 
+      <!-- Map -->
+      <div style="
+        border:1px solid #ddd;
+        border-radius:12px;
+        background:white;
+        margin-bottom:12px;
+        overflow:hidden;
+      ">
+        <div style="padding:14px; border-bottom:1px solid #eee; font-weight:800; font-size:16px;">
+          Applicant Map
+        </div>
+        <div style="padding:14px; border-bottom:1px solid #eee; background:white;">
+          <label for="radiusSlider" style="font-weight:600; display:block; margin-bottom:8px;">Cluster Radius: <span id="radiusValue">50</span> miles</label>
+          <input type="range" id="radiusSlider" min="1" max="1000" step="1" value="50" style="width:100%;">
+        </div>
+        <div id="candidateMap" style="height:420px;"></div>
+      </div>
+
       <!-- Cards -->
       <div style="display:flex; flex-direction:column; gap:12px;">
         {% for c in candidates %}
@@ -221,11 +248,6 @@
                 >
                   View more
                 </a>
-
-                <!-- Later: message -->
-                <!-- <a class="nav-button" style="text-decoration:none;" href="{% url 'messaging:start_thread' %}?user_id={{ c.user.id }}">
-                  Message
-                </a> -->
               </div>
 
               <div
@@ -325,7 +347,164 @@
   </div>
 </div>
 
+<script id="candidatesData" type="application/json">
+  {{ candidates_json|safe }}
+</script>
+
 <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dataEl = document.getElementById("candidatesData");
+    if (!dataEl) return;
+
+    let candidates = [];
+    try {
+      candidates = JSON.parse(dataEl.textContent);
+    } catch (e) {
+      console.error("JSON parse failed:", e);
+      return;
+    }
+
+    const mapEl = document.getElementById("candidateMap");
+    if (!mapEl || typeof L === "undefined") return;
+
+    const radiusSlider = document.getElementById("radiusSlider");
+    const radiusValue  = document.getElementById("radiusValue");
+
+    const map = L.map("candidateMap");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const markerLayer  = L.layerGroup().addTo(map);
+    const clusterLayer = L.layerGroup().addTo(map);
+
+    const valid = candidates.filter(c =>
+      c.latitude != null && c.longitude != null &&
+      !(c.latitude === 0 && c.longitude === 0)
+    );
+
+    // Manhattan distance in degrees (lat + lng absolute difference)
+    function manhattanDeg(a, b) {
+      return Math.abs(a.latitude - b.latitude) + Math.abs(a.longitude - b.longitude);
+    }
+
+    // Convert miles to degrees (rough: 1 deg ≈ 69 miles)
+    function milesToDeg(miles) {
+      return miles / 69;
+    }
+
+    function buildClusters(thresholdMiles) {
+      clusterLayer.clearLayers();
+      markerLayer.clearLayers();
+
+      const threshold = milesToDeg(thresholdMiles);
+      const assigned  = new Array(valid.length).fill(-1);
+      const clusters  = [];
+
+      for (let i = 0; i < valid.length; i++) {
+        if (assigned[i] !== -1) continue;
+
+        const idx = clusters.length;
+        clusters.push({
+          members: [valid[i]],
+          center: { latitude: valid[i].latitude, longitude: valid[i].longitude }
+        });
+        assigned[i] = idx;
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let j = 0; j < valid.length; j++) {
+            if (assigned[j] !== -1) continue;
+            const d = manhattanDeg(valid[j], clusters[idx].center);
+            if (d <= threshold) {
+              clusters[idx].members.push(valid[j]);
+              assigned[j] = idx;
+              const m = clusters[idx].members;
+              clusters[idx].center = {
+                latitude:  m.reduce((s, c) => s + c.latitude,  0) / m.length,
+                longitude: m.reduce((s, c) => s + c.longitude, 0) / m.length,
+              };
+              changed = true;
+            }
+          }
+        }
+      }
+
+      // Always draw individual markers
+      for (const c of valid) {
+        L.marker([c.latitude, c.longitude])
+          .bindPopup(`
+            <b>${c.name || "Candidate"}</b><br>
+            ${c.location || "No location"}<br>
+            <small>${c.skills || "No skills listed"}</small>
+          `)
+          .addTo(markerLayer);
+      }
+
+      // Draw cluster circles + count badges
+      for (const cluster of clusters) {
+        const { members, center } = cluster;
+        const lat = center.latitude;
+        const lng = center.longitude;
+
+        const popupHtml = `
+          <b>${members.length === 1 ? "1 Candidate" : members.length + " Candidates"}</b><br>
+          <ul style="padding-left:16px; margin:6px 0 0;">
+            ${members.map(c => `<li><b>${c.name || "Candidate"}</b> — ${c.location || "No location"}</li>`).join("")}
+          </ul>
+        `;
+
+        if (members.length > 1) {
+          L.circle([lat, lng], {
+            radius:      thresholdMiles * 1609.34,
+            color:       "#6f42c1",
+            fillColor:   "#6f42c1",
+            fillOpacity: 0.12,
+            weight:      2,
+          }).bindPopup(popupHtml).addTo(clusterLayer);
+        }
+
+        const size = members.length > 1 ? 40 : 28;
+        const bg   = members.length > 1 ? "#6f42c1" : "#999";
+        const icon = L.divIcon({
+          className: "",
+          html: `<div style="
+            background:${bg}; color:white;
+            width:${size}px; height:${size}px; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            font-weight:bold; font-size:${members.length > 1 ? 14 : 11}px;
+            border:2px solid white; box-shadow:0 1px 6px rgba(0,0,0,0.3);
+          ">${members.length}</div>`,
+          iconSize:   [size, size],
+          iconAnchor: [size / 2, size / 2],
+        });
+
+        L.marker([lat, lng], { icon })
+          .bindPopup(popupHtml)
+          .addTo(clusterLayer);
+      }
+    }
+
+    if (valid.length > 0) {
+      const bounds = valid.map(c => [c.latitude, c.longitude]);
+      map.fitBounds(bounds, { padding: [30, 30] });
+    } else {
+      map.setView([33.7490, -84.3880], 5);
+    }
+
+    function update() {
+      const miles = parseInt(radiusSlider.value, 10);
+      radiusValue.textContent = miles;
+      buildClusters(miles);
+    }
+
+    radiusSlider.addEventListener("input", update);
+    update();
+
+    setTimeout(() => map.invalidateSize(), 150);
+  });
+
   function toggleCandidateMore(userId) {
     const el = document.getElementById("candidate-more-" + userId);
     const toggle = document.getElementById("candidate-toggle-" + userId);
@@ -335,17 +514,11 @@
     if (toggle) toggle.textContent = isHidden ? "View less" : "View more";
   }
 
-  // Auto-expand cards when filtering by project keyword.
   document.addEventListener("DOMContentLoaded", function () {
     const project = "{{ selected_project|escapejs }}";
     if (!project) return;
-    const ids = [
-      {% for c in candidates %}
-        "{{ c.user.id }}",
-      {% endfor %}
-    ];
-    ids.forEach(function (id) {
-      toggleCandidateMore(id);
+    document.querySelectorAll("[id^='candidate-more-']").forEach(el => {
+      el.style.display = "block";
     });
   });
 </script>

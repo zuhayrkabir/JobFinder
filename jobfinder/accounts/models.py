@@ -23,13 +23,23 @@ class CustomUser(AbstractUser):
     objects = UserManager()
 
 class JobSeeker(models.Model):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='seeker_profile')
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="seeker_profile"
+    )    
     headline = models.CharField(max_length=255, blank=True)
     skills = models.TextField(blank=True)
-    location = models.CharField(max_length=100, blank=True)
-    latitude = models.FloatField(blank=True, default=0.0)
-    longitude = models.FloatField(blank=True, default=0.0)
-    # TODO: maybe add resume?
+    location = models.CharField(max_length=255, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+
+    @property
+    def is_profile_complete(self):
+        return self.headline and self.skills and self.location and self.links
+
+    def __str__(self):
+        return self.user.email
     
     @property
     def is_profile_complete(self):
