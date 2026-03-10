@@ -48,6 +48,20 @@
           <input class="form-check-input" type="checkbox" name="filter_location" id="filterLocation" {% if filter_location %}checked{% endif %}>
           <label class="form-check-label" for="filterLocation">Location</label>
         </div>
+        <div class="mb-3">
+          <label for="max_distance" class="form-label">Max Distance (miles)</label>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              class="form-control"
+              id="max_distance"
+              name="max_distance"
+              value="{{ max_distance }}"
+              placeholder="e.g. 25"
+            >
+            <div class="form-text">Uses your saved profile location.</div>
+        </div>
         <label for="form_salary">Salary</label>
         <!-- TODO Is below width responsive? -->
         <div class="input-group mb-3 w-50" id="form_salary">

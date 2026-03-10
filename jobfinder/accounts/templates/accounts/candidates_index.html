@@ -1,264 +1,310 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div style="max-width:1200px; margin:0 auto; padding:10px 0;">
-  <div style="display:flex; gap:16px; align-items:flex-start;">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 
-    <!-- LEFT FILTERS (sticky) -->
-    <div style="
-      width:320px;
-      position:sticky;
-      top:14px;
-      align-self:flex-start;
-    ">
-      <div style="
-        border:1px solid #ddd;
-        border-radius:12px;
-        background:white;
-        padding:14px;
-      ">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <h2 style="margin:0; font-size:18px;">Filters</h2>
-          <a href="{% url 'candidates_index' %}" class="nav-link" style="text-decoration:none;">Clear</a>
+<style>
+  :root {
+    --navy:       #003057;
+    --navy-mid:   #004080;
+    --navy-light: #e8eef5;
+    --gold:       #B3A369;
+    --gold-light: #f5f1e3;
+    --gold-bright:#c9b84c;
+    --white:      #ffffff;
+    --gray-100:   #f4f6f9;
+    --gray-200:   #eef0f4;
+    --gray-400:   #a0a8b8;
+    --gray-600:   #5a6170;
+    --text:       #1a2235;
+    --radius:     14px;
+    --shadow-sm:  0 1px 4px rgba(0,30,80,0.08);
+    --shadow-md:  0 4px 16px rgba(0,30,80,0.12);
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Barlow', sans-serif; background: var(--gray-100); color: var(--text); }
+
+  .gt-page  { max-width: 1240px; margin: 0 auto; padding: 20px 16px; }
+  .gt-layout { display: flex; gap: 20px; align-items: flex-start; }
+
+  /* ── SIDEBAR ── */
+  .gt-sidebar { width: 300px; flex: 0 0 300px; position: sticky; top: 16px; align-self: flex-start; }
+  .gt-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .gt-card-header { background: var(--navy); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+  .gt-card-header h2 { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; color: var(--white); letter-spacing: 0.05em; text-transform: uppercase; }
+  .gt-card-header a { font-size: 12px; color: var(--gold); text-decoration: none; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .gt-card-header a:hover { color: var(--gold-bright); }
+  .gt-card-body { padding: 16px 18px; }
+
+  .gt-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); margin-bottom: 6px; opacity: 0.65; }
+  .gt-select, .gt-input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1.5px solid var(--gray-200); font-family: 'Barlow', sans-serif; font-size: 14px; color: var(--text); background: var(--white); transition: border-color 0.15s, box-shadow 0.15s; appearance: none; -webkit-appearance: none; }
+  .gt-select:focus, .gt-input:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0,48,87,0.1); }
+  .gt-select-wrap { position: relative; }
+  .gt-select-wrap::after { content: '▾'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--navy); font-size: 12px; pointer-events: none; opacity: 0.4; }
+  .gt-select-wrap .gt-select { padding-right: 28px; }
+  .gt-hint { margin-top: 5px; font-size: 11px; color: var(--gray-400); line-height: 1.4; }
+  .gt-divider { height: 1px; background: var(--gray-200); margin: 14px 0; }
+
+  .gt-btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 18px; border-radius: 8px; font-family: 'Barlow', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; border: none; transition: all 0.15s; text-decoration: none; width: 100%; }
+  .gt-btn-primary { background: var(--navy); color: var(--white); }
+  .gt-btn-primary:hover { background: var(--navy-mid); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .gt-btn-gold { background: var(--gold); color: var(--navy); }
+  .gt-btn-gold:hover { background: var(--gold-bright); transform: translateY(-1px); }
+  .gt-btn-sm { padding: 8px 12px; width: auto; font-size: 12px; border: 1.5px solid var(--navy); background: transparent; color: var(--navy); border-radius: 7px; cursor: pointer; font-family: 'Barlow', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .gt-btn-sm:hover { background: var(--navy); color: var(--white); }
+
+  .gt-saved-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--navy); opacity: 0.6; margin-bottom: 8px; display: block; }
+  .gt-saved-row { display: flex; gap: 8px; align-items: center; }
+
+  /* ── MAIN ── */
+  .gt-main { flex: 1; min-width: 0; }
+
+  .gt-page-header { background: var(--navy); border-radius: var(--radius); padding: 18px 22px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-md); position: relative; overflow: hidden; }
+  .gt-page-header::before { content: ''; position: absolute; right: -20px; top: -30px; width: 130px; height: 130px; border-radius: 50%; background: rgba(179,163,105,0.1); }
+  .gt-page-header::after  { content: ''; position: absolute; right: 50px; bottom: -50px; width: 90px; height: 90px; border-radius: 50%; background: rgba(179,163,105,0.07); }
+  .gt-page-header h1 { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 800; color: var(--white); letter-spacing: 0.05em; text-transform: uppercase; }
+  .gt-page-header .sub { font-size: 13px; color: var(--gold); margin-top: 3px; font-weight: 500; }
+  .gt-page-badge { background: var(--gold); color: var(--navy); font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800; padding: 6px 18px; border-radius: 8px; position: relative; z-index: 1; }
+
+  /* ── MAP ── */
+  .gt-map-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); margin-bottom: 16px; overflow: hidden; }
+  .gt-map-header { background: var(--navy); padding: 11px 18px; display: flex; align-items: center; gap: 10px; }
+  .gt-map-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+  .gt-map-title { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: var(--white); letter-spacing: 0.07em; text-transform: uppercase; }
+  .gt-slider-row { padding: 11px 18px; background: var(--navy-light); border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; gap: 14px; }
+  .gt-slider-label { font-size: 12px; font-weight: 700; color: var(--navy); white-space: nowrap; letter-spacing: 0.04em; text-transform: uppercase; min-width: 155px; }
+  .gt-slider-label span { color: var(--navy-mid); font-size: 14px; font-weight: 800; }
+  input[type="range"] { flex: 1; -webkit-appearance: none; height: 5px; border-radius: 3px; background: linear-gradient(to right, var(--navy), var(--gold)); outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--navy); border: 3px solid var(--gold); cursor: pointer; box-shadow: 0 1px 6px rgba(0,0,0,0.25); }
+
+  /* ── CANDIDATE CARDS ── */
+  .gt-candidates { display: flex; flex-direction: column; gap: 10px; }
+  .gt-candidate-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); box-shadow: var(--shadow-sm); padding: 16px 18px; display: flex; gap: 14px; transition: box-shadow 0.15s, transform 0.15s, border-color 0.15s; animation: gtSlide 0.3s ease both; }
+  .gt-candidate-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: rgba(0,48,87,0.2); }
+  @keyframes gtSlide { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .gt-avatar { width: 48px; height: 48px; border-radius: 10px; background: linear-gradient(135deg, var(--navy) 0%, #005090 100%); border: 2px solid var(--gold); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 800; color: var(--gold); }
+  .gt-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 17px; color: var(--navy); letter-spacing: 0.02em; }
+  .gt-headline { font-size: 13px; color: var(--gray-600); margin-top: 2px; }
+  .gt-match-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; color: var(--navy); background: var(--gold); padding: 2px 8px; border-radius: 4px; margin-left: 8px; vertical-align: middle; }
+  .gt-meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .gt-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--navy); background: var(--navy-light); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(0,48,87,0.1); }
+  .gt-skills-label { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--gray-400); margin: 9px 0 4px; }
+  .gt-skills-text { font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+
+  .gt-actions { margin-top: 11px; }
+  .gt-view-btn { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--navy); text-decoration: none; padding: 5px 12px; border-radius: 6px; border: 1.5px solid rgba(0,48,87,0.3); transition: all 0.15s; display: inline-block; }
+  .gt-view-btn:hover { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+  .gt-expanded { display: none; margin-top: 14px; padding-top: 14px; border-top: 2px solid var(--gold-light); }
+  .gt-expanded-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .gt-section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); border-bottom: 2px solid var(--gold); padding-bottom: 4px; margin-bottom: 8px; display: inline-block; }
+  .gt-expanded ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.6; color: var(--gray-600); }
+  .gt-expanded li { margin-bottom: 4px; }
+  .gt-expanded li strong { color: var(--navy); }
+  .gt-empty { font-size: 12px; color: var(--gray-400); font-style: italic; }
+  .gt-no-results { background: var(--white); border-radius: var(--radius); border: 1px solid var(--gray-200); padding: 40px; text-align: center; color: var(--gray-400); font-size: 14px; }
+</style>
+
+<div class="gt-page">
+  <div class="gt-layout">
+
+    <!-- ── SIDEBAR ── -->
+    <div class="gt-sidebar">
+      <div class="gt-card">
+        <div class="gt-card-header">
+          <h2>Filters</h2>
+          <a href="{% url 'candidates_index' %}">Clear all</a>
         </div>
+        <div class="gt-card-body">
 
-        <form method="get" style="margin-top:12px; display:flex; flex-direction:column; gap:12px;">
-
-          <!-- Location -->
-          <div>
-            <label style="display:block; font-size:13px; margin-bottom:6px;">Location</label>
-            <select name="location" class="form-select">
-              <option value="">All locations</option>
-              {% for loc in locations %}
-                <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>
-                  {{ loc }}
-                </option>
-              {% endfor %}
-            </select>
-          </div>
-
-          <!-- Skill -->
-          <div>
-            <label style="display:block; font-size:13px; margin-bottom:6px;">Skill</label>
-            <select name="skill" class="form-select">
-              <option value="">All skills</option>
-              {% for s in popular_skills %}
-                <option value="{{ s }}" {% if selected_skill == s %}selected{% endif %}>
-                  {{ s }}
-                </option>
-              {% endfor %}
-            </select>
-            <div style="margin-top:6px; font-size:12px; opacity:.7;">
-              Tip: this is MVP (skills are free-text). Later we’ll normalize skills.
+          <form method="get" style="display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <label class="gt-label">Location</label>
+              <div class="gt-select-wrap">
+                <select name="location" class="gt-select">
+                  <option value="">All locations</option>
+                  {% for loc in locations %}
+                    <option value="{{ loc }}" {% if selected_location == loc %}selected{% endif %}>{{ loc }}</option>
+                  {% endfor %}
+                </select>
+              </div>
             </div>
-          </div>
 
-          <!-- Project keyword -->
-          <div>
-            <label style="display:block; font-size:13px; margin-bottom:6px;">Project keyword</label>
-            <input
-              type="text"
-              name="project"
-              value="{{ selected_project }}"
-              placeholder="e.g. robotics, ML, kinect..."
-              style="width:100%; padding:10px; border-radius:10px; border:1px solid #ddd;"
-            />
-          </div>
-
-          <!-- Recommendation -->
-          <div>
-            <label style="display:block; font-size:13px; margin-bottom:6px;">Recommendation</label>
-            <select name="recommendation" class="form-select">
-              <option value="">None</option>
-              {% for j in jobs %}
-                <option value="{{ j.id }}" {% if selected_recommendation|stringformat:"s" == j.id|stringformat:"s" %}selected{% endif %}>
-                  {{ j.title }}
-                </option>
-              {% endfor %}
-            </select>
-            <div style="margin-top:6px; font-size:12px; opacity:.7;">
-              Select one of your job postings to see the top 3 matches by skills.
+            <div>
+              <label class="gt-label">Skill</label>
+              <div class="gt-select-wrap">
+                <select name="skill" class="gt-select">
+                  <option value="">All skills</option>
+                  {% for s in popular_skills %}
+                    <option value="{{ s }}" {% if selected_skill == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="gt-hint">Skills are free-text in this MVP — normalization coming soon.</div>
             </div>
-          </div>
 
-          <button type="submit" class="nav-button" style="width:100%;">
-            Apply filters
-          </button>
-        </form>
+            <div>
+              <label class="gt-label">Project keyword</label>
+              <input type="text" name="project" value="{{ selected_project }}" placeholder="e.g. robotics, ML, kinect…" class="gt-input" />
+            </div>
 
-        <!-- Save Filter (POST) -->
-        <form method="post" action="{% url 'save_candidate_filter' %}" style="margin-top:10px;">
-          {% csrf_token %}
-          <input type="hidden" name="location" value="{{ request.GET.location|default_if_none:'' }}">
-          <input type="hidden" name="skill" value="{{ request.GET.skill|default_if_none:'' }}">
-          <input type="hidden" name="project" value="{{ request.GET.project|default_if_none:'' }}">
+            <div>
+              <label class="gt-label">Job match</label>
+              <div class="gt-select-wrap">
+                <select name="recommendation" class="gt-select">
+                  <option value="">None</option>
+                  {% for j in jobs %}
+                    <option value="{{ j.id }}" {% if selected_recommendation|stringformat:"s" == j.id|stringformat:"s" %}selected{% endif %}>{{ j.title }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="gt-hint">Pick a posting to see top 3 skill matches.</div>
+            </div>
 
-          <button type="submit" class="nav-button" style="width:100%;">
-            Save Filter
-          </button>
-        </form>
-        {% if saved_filters %}
-          <div style="margin-top:12px;">
-            <label style="display:block; font-size:13px; margin-bottom:6px;">Use a past filter</label>
+            <button type="submit" class="gt-btn gt-btn-primary">Apply filters</button>
+          </form>
 
-            <form method="get" onsubmit="return false;" style="display:flex; gap:8px;">
-              <select id="pastFilterSelect" class="form-select">
-                {% for f in saved_filters %}
-                  <option value="{% url 'apply_candidate_filter' f.id %}">
-                    {{ f.created_at|date:"M j, g:i A" }} —
-                    {{ f.location|default:"Any" }} /
-                    {{ f.skill|default:"Any" }} /
-                    {{ f.project|default:"Any" }}
-                  </option>
-                {% endfor %}
-              </select>
+          <div class="gt-divider"></div>
 
-              <a id="usePastFilterBtn" class="nav-button" style="text-decoration:none; display:flex; align-items:center; justify-content:center; padding:10px 14px;">
-                Use
-              </a>
-            </form>
-          </div>
+          <form method="post" action="{% url 'save_candidate_filter' %}">
+            {% csrf_token %}
+            <input type="hidden" name="location" value="{{ request.GET.location|default_if_none:'' }}">
+            <input type="hidden" name="skill"    value="{{ request.GET.skill|default_if_none:'' }}">
+            <input type="hidden" name="project"  value="{{ request.GET.project|default_if_none:'' }}">
+            <button type="submit" class="gt-btn gt-btn-gold">Save current filter</button>
+          </form>
 
-          <script>
-            (function () {
-              const sel = document.getElementById("pastFilterSelect");
-              const btn = document.getElementById("usePastFilterBtn");
-              function sync() { btn.href = sel.value; }
-              sel.addEventListener("change", sync);
-              sync();
-            })();
-          </script>
-        {% else %}
-          <div style="margin-top:12px; font-size:12px; opacity:.7;">
-            No saved filters yet.
-          </div>
-        {% endif %}
+          {% if saved_filters %}
+            <div style="margin-top:14px;">
+              <span class="gt-saved-label">Past filters</span>
+              <div class="gt-saved-row">
+                <div class="gt-select-wrap" style="flex:1;">
+                  <select id="pastFilterSelect" class="gt-select">
+                    {% for f in saved_filters %}
+                      <option value="{% url 'apply_candidate_filter' f.id %}">
+                        {{ f.created_at|date:"M j, g:i A" }} —
+                        {{ f.location|default:"Any" }} /
+                        {{ f.skill|default:"Any" }} /
+                        {{ f.project|default:"Any" }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <a id="usePastFilterBtn" class="gt-btn-sm">Use</a>
+              </div>
+            </div>
+            <script>
+              (function () {
+                const sel = document.getElementById("pastFilterSelect");
+                const btn = document.getElementById("usePastFilterBtn");
+                function sync() { btn.href = sel.value; }
+                sel.addEventListener("change", sync);
+                sync();
+              })();
+            </script>
+          {% else %}
+            <div class="gt-hint" style="margin-top:12px;">No saved filters yet.</div>
+          {% endif %}
 
+        </div>
       </div>
     </div>
 
-    <!-- RIGHT RESULTS -->
-    <div style="flex:1; min-width:0;">
+    <!-- ── MAIN ── -->
+    <div class="gt-main">
 
-      <!-- Header row -->
-      <div style="
-        border:1px solid #ddd;
-        border-radius:12px;
-        background:white;
-        padding:14px;
-        margin-bottom:12px;
-        display:flex;
-        align-items:center;
-        justify-content:space-between;
-        gap:12px;
-      ">
+      <div class="gt-page-header">
         <div>
-          <h1 style="margin:0; font-size:20px;">Candidates</h1>
-          <div style="font-size:13px; opacity:.7; margin-top:4px;">
-            Showing {{ candidates|length }} result{{ candidates|length|pluralize }}
-          </div>
+          <h1>Candidates</h1>
+          <div class="sub">{{ candidates|length }} result{{ candidates|length|pluralize }} found</div>
         </div>
+        <div class="gt-page-badge">{{ candidates|length }}</div>
       </div>
 
-      <!-- Cards -->
-      <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="gt-map-card">
+        <div class="gt-map-header">
+          <div class="gt-map-dot"></div>
+          <div class="gt-map-title">Applicant Map</div>
+        </div>
+        <div class="gt-slider-row">
+          <div class="gt-slider-label">Cluster radius: <span id="radiusValue">50</span> mi</div>
+          <input type="range" id="radiusSlider" min="1" max="6000" step="1" value="50">
+        </div>
+        <div id="candidateMap" style="height:420px;"></div>
+      </div>
+
+      <div class="gt-candidates">
         {% for c in candidates %}
-          <div style="
-            border:1px solid #ddd;
-            border-radius:12px;
-            background:white;
-            padding:14px;
-            display:flex;
-            gap:14px;
-            align-items:flex-start;
-          ">
-            <!-- Avatar circle -->
-            <div style="
-              width:48px; height:48px;
-              border-radius:50%;
-              background: linear-gradient(135deg, rgba(120,50,200,0.25), rgba(120,50,200,0.05));
-              border:1px solid rgba(120,50,200,0.2);
-              flex:0 0 auto;
-            "></div>
+          <div class="gt-candidate-card" style="animation-delay:{{ forloop.counter0 }}00ms">
 
-            <!-- Main info -->
+            <div class="gt-avatar">
+              {% if c.user.first_name %}{{ c.user.first_name|slice:":1" }}{% else %}?{% endif %}
+            </div>
+
             <div style="flex:1; min-width:0;">
-              <div style="font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                {% if c.user.first_name or c.user.last_name %}
-                  {{ c.user.first_name }} {{ c.user.last_name }}
-                {% else %}
-                  {{ c.user.email }}
-                {% endif %}
+              <div style="display:flex; align-items:baseline; flex-wrap:wrap; gap:4px;">
+                <span class="gt-name">
+                  {% if c.user.first_name or c.user.last_name %}
+                    {{ c.user.first_name }} {{ c.user.last_name }}
+                  {% else %}
+                    {{ c.user.email }}
+                  {% endif %}
+                </span>
                 {% if selected_job %}
-                  <span style="font-weight:600; font-size:12px; opacity:.7; margin-left:8px;">
-                    {{ c.match_score|default:"0" }} matching skill{{ c.match_score|pluralize }}
-                  </span>
+                  <span class="gt-match-badge">{{ c.match_score|default:"0" }} match{{ c.match_score|pluralize:"es" }}</span>
                 {% endif %}
               </div>
-              <div style="opacity:.8; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                {{ c.headline|default:"No headline" }}
-              </div>
 
-              <div style="margin-top:10px; font-size:14px; display:flex; flex-wrap:wrap; gap:10px; opacity:.9;">
-                <div><strong>Location:</strong> {{ c.location|default:"—" }}</div>
-              </div>
+              <div class="gt-headline">{{ c.headline|default:"No headline" }}</div>
 
-              <div style="margin-top:10px; font-size:14px;">
-                <div style="opacity:.8;"><strong>Skills:</strong></div>
-                <div style="margin-top:4px; opacity:.9;">
-                  {{ c.skills|default:"—" }}
+              {% if c.location %}
+                <div class="gt-meta-row">
+                  <span class="gt-chip">📍 {{ c.location }}</span>
                 </div>
+              {% endif %}
+
+              <div class="gt-skills-label">Skills</div>
+              <div class="gt-skills-text">{{ c.skills|default:"—" }}</div>
+
+              <div class="gt-actions">
+                <a href="#" class="gt-view-btn"
+                   id="candidate-toggle-{{ c.user.id }}"
+                   onclick="toggleCandidateMore('{{ c.user.id }}'); return false;">View more</a>
               </div>
 
-              <!-- Actions -->
-              <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-                <a
-                  class="nav-link"
-                  style="text-decoration:none;"
-                  href="#"
-                  id="candidate-toggle-{{ c.user.id }}"
-                  onclick="toggleCandidateMore('{{ c.user.id }}'); return false;"
-                >
-                  View more
-                </a>
+              <div id="candidate-more-{{ c.user.id }}" class="gt-expanded">
+                <div class="gt-expanded-grid">
 
-                <!-- Later: message -->
-                <!-- <a class="nav-button" style="text-decoration:none;" href="{% url 'messaging:start_thread' %}?user_id={{ c.user.id }}">
-                  Message
-                </a> -->
-              </div>
-
-              <div
-                id="candidate-more-{{ c.user.id }}"
-                style="display:none; margin-top:12px; border-top:1px solid #eee; padding-top:12px;"
-              >
-                <div style="display:grid; grid-template-columns: 1fr; gap:12px;">
                   <div>
-                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Experience</div>
+                    <div class="gt-section-title">Experience</div>
                     {% with exps=c.experiences.all %}
-                      {% if exps|length > 0 %}
-                        <ul style="margin:0; padding-left:18px;">
+                      {% if exps %}
+                        <ul>
                           {% for exp in exps %}
                             <li>
                               <strong>{{ exp.role|default:"(No role)" }}</strong> @ {{ exp.company|default:"(No company)" }}
-                              ({{ exp.start_date|default:"" }}{% if exp.end_date %} – {{ exp.end_date }}{% else %}{% endif %})
-                              {% if exp.description %}
-                                <div style="opacity:.85;">{{ exp.description }}</div>
-                              {% endif %}
+                              ({{ exp.start_date|default:"" }}{% if exp.end_date %} – {{ exp.end_date }}{% endif %})
+                              {% if exp.description %}<div style="opacity:.85;">{{ exp.description }}</div>{% endif %}
                             </li>
                           {% endfor %}
                         </ul>
                       {% else %}
-                        <div style="opacity:.8;">Not added</div>
+                        <div class="gt-empty">Not added</div>
                       {% endif %}
                     {% endwith %}
                   </div>
 
                   <div>
-                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Education</div>
+                    <div class="gt-section-title">Education</div>
                     {% with edus=c.education.all %}
-                      {% if edus|length > 0 %}
-                        <ul style="margin:0; padding-left:18px;">
+                      {% if edus %}
+                        <ul>
                           {% for edu in edus %}
                             <li>
                               <strong>{{ edu.institution|default:"(No institution)" }}</strong> — {{ edu.degree|default:"(No degree)" }}
@@ -267,57 +313,54 @@
                           {% endfor %}
                         </ul>
                       {% else %}
-                        <div style="opacity:.8;">Not added</div>
+                        <div class="gt-empty">Not added</div>
                       {% endif %}
                     {% endwith %}
                   </div>
 
                   <div>
-                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Projects</div>
+                    <div class="gt-section-title">Projects</div>
                     {% with projs=c.projects.all %}
-                      {% if projs|length > 0 %}
-                        <ul style="margin:0; padding-left:18px;">
+                      {% if projs %}
+                        <ul>
                           {% for p in projs %}
                             <li>
                               <strong>{{ p.title|default:"(No title)" }}</strong>
-                              {% if p.url %}— <a href="{{ p.url }}" target="_blank">{{ p.url }}</a>{% endif %}
+                              {% if p.url %}— <a href="{{ p.url }}" target="_blank" style="color:var(--navy);">{{ p.url }}</a>{% endif %}
                               {% if p.description %}<div style="opacity:.85;">{{ p.description }}</div>{% endif %}
                             </li>
                           {% endfor %}
                         </ul>
                       {% else %}
-                        <div style="opacity:.8;">Not added</div>
+                        <div class="gt-empty">Not added</div>
                       {% endif %}
                     {% endwith %}
                   </div>
 
                   <div>
-                    <div style="font-weight:800; font-size:14px; margin-bottom:6px; text-decoration:underline;">Links</div>
+                    <div class="gt-section-title">Links</div>
                     {% with links=c.links.all %}
-                      {% if links|length > 0 %}
-                        <ul style="margin:0; padding-left:18px;">
+                      {% if links %}
+                        <ul>
                           {% for l in links %}
                             <li>
                               <strong>{{ l.site|default:"Link" }}</strong>
-                              {% if l.url %}
-                                — <a href="{{ l.url }}" target="_blank">{{ l.url }}</a>
-                              {% endif %}
+                              {% if l.url %}— <a href="{{ l.url }}" target="_blank" style="color:var(--navy);">{{ l.url }}</a>{% endif %}
                             </li>
                           {% endfor %}
                         </ul>
                       {% else %}
-                        <div style="opacity:.8;">Not added</div>
+                        <div class="gt-empty">Not added</div>
                       {% endif %}
                     {% endwith %}
                   </div>
+
                 </div>
               </div>
             </div>
           </div>
         {% empty %}
-          <div style="border:1px solid #ddd; border-radius:12px; background:white; padding:16px; opacity:.8;">
-            No candidates found. Try clearing filters.
-          </div>
+          <div class="gt-no-results">No candidates match your filters. Try clearing them.</div>
         {% endfor %}
       </div>
 
@@ -325,27 +368,143 @@
   </div>
 </div>
 
+<script id="candidatesData" type="application/json">
+  {{ candidates_json|safe }}
+</script>
+
 <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dataEl = document.getElementById("candidatesData");
+    if (!dataEl) return;
+    let candidates = [];
+    try { candidates = JSON.parse(dataEl.textContent); }
+    catch (e) { console.error("JSON parse failed:", e); return; }
+
+    const mapEl = document.getElementById("candidateMap");
+    if (!mapEl || typeof L === "undefined") return;
+
+    const radiusSlider = document.getElementById("radiusSlider");
+    const radiusValue  = document.getElementById("radiusValue");
+
+    const map = L.map("candidateMap");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const markerLayer  = L.layerGroup().addTo(map);
+    const clusterLayer = L.layerGroup().addTo(map);
+
+    const valid = candidates.filter(c =>
+      c.latitude != null && c.longitude != null &&
+      !(c.latitude === 0 && c.longitude === 0)
+    );
+
+    function manhattanDeg(a, b) {
+      return Math.abs(a.latitude - b.latitude) + Math.abs(a.longitude - b.longitude);
+    }
+    function milesToDeg(miles) { return miles / 69; }
+
+    function buildClusters(thresholdMiles) {
+      clusterLayer.clearLayers();
+      markerLayer.clearLayers();
+
+      const threshold = milesToDeg(thresholdMiles);
+      const assigned  = new Array(valid.length).fill(-1);
+      const clusters  = [];
+
+      for (let i = 0; i < valid.length; i++) {
+        if (assigned[i] !== -1) continue;
+        const idx = clusters.length;
+        clusters.push({ members: [valid[i]], center: { latitude: valid[i].latitude, longitude: valid[i].longitude } });
+        assigned[i] = idx;
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+          for (let j = 0; j < valid.length; j++) {
+            if (assigned[j] !== -1) continue;
+            const d = manhattanDeg(valid[j], clusters[idx].center);
+            if (d <= threshold) {
+              clusters[idx].members.push(valid[j]);
+              assigned[j] = idx;
+              const m = clusters[idx].members;
+              clusters[idx].center = {
+                latitude:  m.reduce((s, c) => s + c.latitude,  0) / m.length,
+                longitude: m.reduce((s, c) => s + c.longitude, 0) / m.length,
+              };
+              changed = true;
+            }
+          }
+        }
+      }
+
+      // Individual pins — navy dot with gold ring
+      for (const c of valid) {
+        const pin = L.divIcon({
+          className: "",
+          html: `<div style="width:12px;height:12px;border-radius:50%;background:#003057;border:2.5px solid #B3A369;box-shadow:0 1px 4px rgba(0,0,0,0.3);"></div>`,
+          iconSize: [12, 12], iconAnchor: [6, 6],
+        });
+        L.marker([c.latitude, c.longitude], { icon: pin })
+          .bindPopup(`<b style="color:#003057;">${c.name || "Candidate"}</b><br><span style="font-size:12px;">${c.location || "No location"}</span><br><small style="color:#888;">${c.skills || ""}</small>`)
+          .addTo(markerLayer);
+      }
+
+      // Cluster circles + count badges
+      for (const cluster of clusters) {
+        const { members, center } = cluster;
+        const lat = center.latitude, lng = center.longitude;
+        const popupHtml = `<div style="font-family:sans-serif;"><b style="color:#003057;">${members.length} Candidate${members.length !== 1 ? 's' : ''}</b><ul style="padding-left:16px;margin:6px 0 0;font-size:12px;">${members.map(c => `<li><b>${c.name || "Candidate"}</b> — ${c.location || "No location"}</li>`).join("")}</ul></div>`;
+
+        if (members.length > 1) {
+          L.circle([lat, lng], {
+            radius: thresholdMiles * 1609.34,
+            color: "#003057", fillColor: "#B3A369",
+            fillOpacity: 0.08, weight: 2, dashArray: "6 4",
+          }).bindPopup(popupHtml).addTo(clusterLayer);
+        }
+
+        const size = members.length > 1 ? 42 : 28;
+        const icon = L.divIcon({
+          className: "",
+          html: `<div style="background:${members.length > 1 ? '#003057' : '#888'};color:${members.length > 1 ? '#B3A369' : '#fff'};width:${size}px;height:${size}px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${members.length > 1 ? 14 : 11}px;border:2.5px solid ${members.length > 1 ? '#B3A369' : '#ccc'};box-shadow:0 2px 8px rgba(0,0,0,0.25);">${members.length}</div>`,
+          iconSize: [size, size], iconAnchor: [size/2, size/2],
+        });
+        L.marker([lat, lng], { icon }).bindPopup(popupHtml).addTo(clusterLayer);
+      }
+    }
+
+    if (valid.length > 0) {
+      map.fitBounds(valid.map(c => [c.latitude, c.longitude]), { padding: [30, 30] });
+    } else {
+      map.setView([33.7490, -84.3880], 5);
+    }
+
+    function update() {
+      const miles = parseInt(radiusSlider.value, 10);
+      radiusValue.textContent = miles;
+      buildClusters(miles);
+    }
+
+    radiusSlider.addEventListener("input", update);
+    update();
+    setTimeout(() => map.invalidateSize(), 150);
+  });
+
   function toggleCandidateMore(userId) {
-    const el = document.getElementById("candidate-more-" + userId);
+    const el     = document.getElementById("candidate-more-" + userId);
     const toggle = document.getElementById("candidate-toggle-" + userId);
     if (!el) return;
-    const isHidden = (el.style.display === "none" || el.style.display === "");
+    const isHidden = el.style.display === "none" || el.style.display === "";
     el.style.display = isHidden ? "block" : "none";
     if (toggle) toggle.textContent = isHidden ? "View less" : "View more";
   }
 
-  // Auto-expand cards when filtering by project keyword.
   document.addEventListener("DOMContentLoaded", function () {
     const project = "{{ selected_project|escapejs }}";
     if (!project) return;
-    const ids = [
-      {% for c in candidates %}
-        "{{ c.user.id }}",
-      {% endfor %}
-    ];
-    ids.forEach(function (id) {
-      toggleCandidateMore(id);
+    document.querySelectorAll("[id^='candidate-more-']").forEach(el => {
+      el.style.display = "block";
     });
   });
 </script>
