@@ -1,81 +1,99 @@
-from django.shortcuts import render
-from django.contrib.auth import login as auth_login, authenticate, logout as auth_logout
-from django.shortcuts import redirect
-from django.urls import reverse
-from .models import CandidateFilter
-from django.http import HttpResponseForbidden
-from django.db import transaction
+import json
+import re
+
+from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
-from django.http import Http404
+from django.db import transaction
+from django.db.models import Q
+from django.http import Http404, HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
-from geopy.geocoders import Nominatim
+from jobs.models import Job
 
-from .models import JobSeeker, Recruiter
-from .forms import CustomUserCreationForm, JobSeekerForm, ExperienceFormSet, EducationFormSet, ProjectFormSet, LinkFormSet, RecruiterForm
+from .forms import (
+    CustomUserCreationForm,
+    EducationFormSet,
+    ExperienceFormSet,
+    JobSeekerForm,
+    LinkFormSet,
+    ProjectFormSet,
+    RecruiterForm,
+)
+from .models import CandidateFilter, JobSeeker, Recruiter
+
+User = get_user_model()
+
 
 @login_required
 def logout(request):
     auth_logout(request)
-    return redirect('home.index')
+    return redirect("home.index")
+
 
 def login(request):
     template_data = {}
-    template_data['title'] = 'Login'
-    if request.method == 'GET':
-        return render(request, 'accounts/login.html', {'template_data': template_data})
-    elif request.method == 'POST':
+    template_data["title"] = "Login"
+
+    if request.method == "GET":
+        return render(request, "accounts/login.html", {"template_data": template_data})
+
+    elif request.method == "POST":
         user = authenticate(
             request,
-            username = request.POST['username'],
-            password = request.POST['password']
+            username=request.POST["username"],
+            password=request.POST["password"],
         )
         if user is None:
-            template_data['error'] = 'The email or password is incorrect.'
-            return render(request, 'accounts/login.html', {'template_data': template_data})
+            template_data["error"] = "The email or password is incorrect."
+            return render(request, "accounts/login.html", {"template_data": template_data})
         else:
             auth_login(request, user)
-            return redirect('home.index')
+            return redirect("home.index")
+
 
 def signup(request):
-    if request.method == 'POST':
+    if request.method == "POST":
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            
-            # Check which button was clicked
-            role = request.POST.get('role')
 
-            if role == 'recruiter':
-                group, _ = Group.objects.get_or_create(name='Recruiter')
+            role = request.POST.get("role")
+
+            if role == "recruiter":
+                group, _ = Group.objects.get_or_create(name="Recruiter")
                 user.groups.add(group)
                 Recruiter.objects.create(user=user)
             else:
-                group, _ = Group.objects.get_or_create(name='JobSeeker')
+                group, _ = Group.objects.get_or_create(name="JobSeeker")
                 user.groups.add(group)
                 JobSeeker.objects.create(user=user)
 
-            return redirect('accounts.login')
+            return redirect("accounts.login")
     else:
         form = CustomUserCreationForm()
-    
-    return render(request, 'accounts/signup.html', {'form': form})
+
+    return render(request, "accounts/signup.html", {"form": form})
+
 
 @login_required
 def profile(request):
-    is_recruiter = request.user.groups.filter(name='Recruiter').exists()
-    is_jobseeker = request.user.groups.filter(name='JobSeeker').exists()
+    is_recruiter = request.user.groups.filter(name="Recruiter").exists()
+    is_jobseeker = request.user.groups.filter(name="JobSeeker").exists()
+
     if is_recruiter:
-        # If user is a recruiter, render the recruiter profile page
-        profile, _ = Recruiter.objects.get_or_create(user=request.user) # Fetch existing profile or create a new one for the recruiter
-        return render(request, 'accounts/recruiter_profile.html', {"profile": profile}) # Render the recruiter profile page with the profile data
+        profile, _ = Recruiter.objects.get_or_create(user=request.user)
+        return render(request, "accounts/recruiter_profile.html", {"profile": profile})
+
     elif is_jobseeker:
         profile, _ = JobSeeker.objects.get_or_create(user=request.user)
-        return render(request, 'accounts/jobseeker_profile.html', {"profile": profile})
+        return render(request, "accounts/jobseeker_profile.html", {"profile": profile})
+
     else:
         raise Http404("User is neither a Recruiter nor a JobSeeker.")
-        # TODO: handle this better, maybe redirect to home with an error message?
-        # (when user is neither recruiter nor jobseeker)
+
 
 @login_required
 def jobseeker_profile_edit(request):
@@ -86,6 +104,7 @@ def jobseeker_profile_edit(request):
     if request.method == "POST":
         first_name_value = (request.POST.get("first_name") or "").strip()
         last_name_value = (request.POST.get("last_name") or "").strip()
+
         form = JobSeekerForm(request.POST, instance=profile)
 
         experience_formset = ExperienceFormSet(
@@ -108,14 +127,29 @@ def jobseeker_profile_edit(request):
             and project_formset.is_valid()
             and link_formset.is_valid()
         ):
-            profile.latitude = request.POST.get("latitude")
-            profile.longitude = request.POST.get("longitude")
-            profile.save()
             with transaction.atomic():
                 request.user.first_name = first_name_value
                 request.user.last_name = last_name_value
                 request.user.save(update_fields=["first_name", "last_name"])
                 form.save()
+
+                jobseeker = form.save(commit=False)
+
+                lat = request.POST.get("latitude")
+                lng = request.POST.get("longitude")
+
+                try:
+                    jobseeker.latitude = float(lat) if lat else None
+                    jobseeker.longitude = float(lng) if lng else None
+                except (TypeError, ValueError):
+                    jobseeker.latitude = None
+                    jobseeker.longitude = None
+
+                if jobseeker.latitude is not None and jobseeker.longitude is not None:
+                    jobseeker.location = f"{jobseeker.latitude:.6f}, {jobseeker.longitude:.6f}"
+
+                jobseeker.save()
+
                 experience_formset.save()
                 education_formset.save()
                 project_formset.save()
@@ -146,10 +180,12 @@ def jobseeker_profile_edit(request):
         },
     )
 
+
 @login_required
 def recruiter_profile_edit(request):
     if not request.user.groups.filter(name="Recruiter").exists():
         raise Http404("Recruiter profile edit is only for recruiters.")
+
     profile, _ = Recruiter.objects.get_or_create(user=request.user)
 
     if request.method == "POST":
@@ -158,8 +194,10 @@ def recruiter_profile_edit(request):
             request.user.first_name = form.cleaned_data["first_name"]
             request.user.last_name = form.cleaned_data["last_name"]
             request.user.save()
+
             profile.company_name = form.cleaned_data["company_name"]
             profile.save()
+
             return redirect("accounts.profile")
     else:
         form = RecruiterForm(
@@ -177,49 +215,35 @@ def recruiter_profile_edit(request):
     )
 
 
-
-
-from django.db.models import Q
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
-from jobs.models import Job
-import re
-import json
-
-
 def _tokenize_keywords(text: str) -> set[str]:
     if not text:
         return set()
+
     tokens = re.findall(r"[A-Za-z0-9\+#\.]+", text.lower())
     stop = {
         "and", "or", "the", "a", "an", "to", "of", "in", "for", "with", "on", "at", "by",
         "is", "are", "be", "as", "from", "this", "that",
     }
-    keep_single = {"c", "r"}  # important 1-letter language skills
-    return {t for t in tokens if (len(t) > 1 or t in keep_single) and t not in stop}
+    return {t for t in tokens if len(t) > 1 and t not in stop}
 
 
 @login_required
 def candidates_index(request):
-    # Recruiters only
     recruiter = Recruiter.objects.filter(user=request.user).first()
     if recruiter is None:
         return HttpResponseForbidden("Recruiter only")
 
-    # GET params
     location = request.GET.get("location", "").strip()
     skill = request.GET.get("skill", "").strip()
     project = request.GET.get("project", "").strip()
     recommendation_job_id = request.GET.get("recommendation", "").strip()
 
-    # base queryset
     qs = (
         JobSeeker.objects
         .select_related("user")
         .prefetch_related("projects", "experiences", "education", "links")
     )
 
-    # filters
     if location:
         qs = qs.filter(location__icontains=location)
 
@@ -234,10 +258,8 @@ def candidates_index(request):
 
     qs = qs.distinct()
 
-    # Recommendation: list recruiter's jobs; optionally compute top-3 candidates by skill overlap
     recruiter_jobs = Job.objects.filter(recruiter=recruiter).order_by("title")
     selected_job = None
-    # If recommendation is active, we attach `match_score` attribute to candidates.
 
     if recommendation_job_id:
         try:
@@ -254,18 +276,19 @@ def candidates_index(request):
                 score = len(job_kw.intersection(seeker_kw))
                 if score > 0:
                     scored.append((score, c))
+
             scored.sort(key=lambda x: (-x[0], x[1].user.email))
             top = scored[:3]
+
             top_candidates = []
             for score, c in top:
                 setattr(c, "match_score", score)
                 top_candidates.append(c)
+
             qs = top_candidates
         else:
             qs = []
 
-    # dropdown options (MVP)
-    # locations: unique non-empty locations
     locations = (
         JobSeeker.objects
         .exclude(location__isnull=True)
@@ -276,19 +299,12 @@ def candidates_index(request):
     )
 
     saved_filters = CandidateFilter.objects.filter(recruiter=recruiter).order_by("-created_at")
-
-    # skills dropdown (MVP approach):
-    # since skills is TextField, we can’t reliably normalize.
-    # For MVP, do a simple “popular skills” list or keep skill as text input.
     popular_skills = ["Python", "Java", "C++", "React", "Django", "SQL"]
 
-
-    
-    
     candidates_payload = [
         {
             "id": c.user.id,
-            "name": c.user.get_full_name() or c.user.email,
+            "name": (f"{c.user.first_name} {c.user.last_name}".strip() or c.user.email),
             "location": c.location or "",
             "latitude": c.latitude,
             "longitude": c.longitude,
@@ -297,59 +313,52 @@ def candidates_index(request):
         for c in qs
     ]
 
-    return render(request, "accounts/candidates_index.html", {
-        "candidates": qs,
-        "locations": locations,
-        "popular_skills": popular_skills,
-        "selected_location": location,
-        "selected_skill": skill,
-        "selected_project": project,
-        "saved_filters": saved_filters,
-        "jobs": recruiter_jobs,
-        "selected_recommendation": recommendation_job_id,
-        "selected_job": selected_job,
-        "candidates_json": json.dumps(candidates_payload),
-    })
+    return render(
+        request,
+        "accounts/candidates_index.html",
+        {
+            "candidates": qs,
+            "locations": locations,
+            "popular_skills": popular_skills,
+            "selected_location": location,
+            "selected_skill": skill,
+            "selected_project": project,
+            "saved_filters": saved_filters,
+            "jobs": recruiter_jobs,
+            "selected_recommendation": recommendation_job_id,
+            "selected_job": selected_job,
+            "candidates_json": json.dumps(candidates_payload),
+        },
+    )
 
-
-
-from django.shortcuts import get_object_or_404, render
-from .models import JobSeeker
-from django.contrib.auth import get_user_model
-
-User = get_user_model()
 
 def candidate_profile(request, user_id):
     user = get_object_or_404(User, id=user_id, seeker_profile__isnull=False)
 
     seeker = (
         JobSeeker.objects
-        .prefetch_related("experiences", "education", "projects")
+        .prefetch_related("experiences", "education", "projects", "links")
         .get(user=user)
     )
 
-    return render(request, "accounts/candidate_profile.html", {
-        "candidate": user,
-        "seeker": seeker,
-    })
+    return render(
+        request,
+        "accounts/candidate_profile.html",
+        {
+            "candidate": user,
+            "seeker": seeker,
+        },
+    )
 
-
-from django.db.models import Q
-from .models import JobSeeker
-from django.contrib.auth.decorators import login_required
 
 @login_required
 def save_candidate_filter(request):
     if request.method != "POST":
         return HttpResponseForbidden("POST only")
 
-    # Make sure the user is a recruiter
-    try:
-        recruiter = request.user.recruiter
-    except Exception:
-        recruiter = Recruiter.objects.filter(user=request.user).first()
-        if recruiter is None:
-            return HttpResponseForbidden("Recruiter only")
+    recruiter = Recruiter.objects.filter(user=request.user).first()
+    if recruiter is None:
+        return HttpResponseForbidden("Recruiter only")
 
     location = (request.POST.get("location") or "").strip()
     skill = (request.POST.get("skill") or "").strip()
@@ -362,8 +371,10 @@ def save_candidate_filter(request):
         project=project,
     )
 
-    # redirect back to candidates page with the same filters applied
-    return redirect(f"{reverse('candidates_index')}?location={location}&skill={skill}&project={project}")
+    return redirect(
+        f"{reverse('candidates_index')}?location={location}&skill={skill}&project={project}"
+    )
+
 
 @login_required
 def apply_candidate_filter(request, filter_id):
