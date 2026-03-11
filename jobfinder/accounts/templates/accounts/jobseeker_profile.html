@@ -2,161 +2,285 @@
 {% load static %}
 
 {% block content %}
-<div class="container py-4">
-  <div class="d-flex align-items-center justify-content-between mb-3">
-    <div>
-      <h2 class="mb-0">My Profile</h2>
-      <div class="text-muted small">Signed in as {{ request.user.email }}</div>
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:      #003057;
+  --navy-mid:  #004080;
+  --navy-light:#e8eef5;
+  --gold:      #B3A369;
+  --gold-bright:#c9b84c;
+  --gold-light:#f5f1e3;
+  --white:     #ffffff;
+  --gray-100:  #f4f6f9;
+  --gray-200:  #eef0f4;
+  --gray-400:  #a0a8b8;
+  --gray-600:  #5a6170;
+  --text:      #1a2235;
+  --radius:    14px;
+  --shadow-sm: 0 1px 4px rgba(0,30,80,0.08);
+  --shadow-md: 0 4px 16px rgba(0,30,80,0.12);
+}
+* { box-sizing: border-box; }
+body { font-family: 'Barlow', sans-serif; background: var(--gray-100); color: var(--text); }
+
+.pf-page { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+
+.pf-header {
+  background: var(--navy);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-md);
+  position: relative;
+  overflow: hidden;
+}
+.pf-header::before {
+  content: '';
+  position: absolute;
+  right: -20px; top: -30px;
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  background: rgba(179,163,105,0.1);
+}
+.pf-header-left h2 {
+  margin: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 800;
+  color: var(--white);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.pf-header-left .sub {
+  font-size: 12px; color: var(--gold);
+  margin-top: 3px; font-weight: 500;
+}
+.pf-edit-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px;
+  background: var(--gold); color: var(--navy);
+  border-radius: 8px; text-decoration: none;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  transition: all 0.15s; position: relative; z-index: 1;
+}
+.pf-edit-btn:hover { background: var(--gold-bright); transform: translateY(-1px); color: var(--navy); }
+
+.pf-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.pf-card-header {
+  background: var(--navy);
+  padding: 11px 20px;
+  display: flex; align-items: center; gap: 9px;
+}
+.pf-card-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.pf-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--white); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.pf-card-body { padding: 20px; }
+
+.pf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pf-grid-full { grid-column: 1 / -1; }
+
+.pf-field-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gray-400); margin-bottom: 4px;
+}
+.pf-field-value {
+  font-size: 14px; color: var(--text); font-weight: 500; line-height: 1.5;
+}
+
+.pf-item {
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.pf-item:last-child { margin-bottom: 0; }
+.pf-item-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 700;
+  color: var(--navy); letter-spacing: 0.02em;
+}
+.pf-item-sub {
+  font-size: 12px; font-weight: 600;
+  color: var(--gold); text-transform: uppercase;
+  letter-spacing: 0.06em; margin-top: 2px;
+}
+.pf-item-date {
+  font-size: 11px; color: var(--gray-400); font-weight: 500; margin-top: 2px;
+}
+.pf-item-desc {
+  font-size: 13px; color: var(--gray-600);
+  margin-top: 8px; line-height: 1.55;
+  white-space: pre-wrap;
+}
+.pf-item-link {
+  font-size: 13px; color: var(--navy-mid);
+  text-decoration: none; margin-top: 6px; display: inline-block;
+}
+.pf-item-link:hover { color: var(--gold); }
+
+.pf-empty {
+  font-size: 13px; color: var(--gray-400);
+  font-style: italic; padding: 8px 0;
+}
+</style>
+
+<div class="pf-page">
+
+  <div class="pf-header">
+    <div class="pf-header-left">
+      <h2>My Profile</h2>
+      <div class="sub">{{ request.user.email }}</div>
     </div>
-    <a href="{% url 'accounts.jobseeker_profile_edit' %}" class="btn btn-primary">
-      <i class="fa-solid fa-pen-to-square me-2"></i>Edit Profile
+    <a href="{% url 'accounts.jobseeker_profile_edit' %}" class="pf-edit-btn">
+      ✏ Edit Profile
     </a>
   </div>
 
-  <!-- JobSeeker Summary -->
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <h5 class="card-title mb-3">Job Seeker Info</h5>
-
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="fw-semibold">First Name</div>
-          <div class="text-muted">{{ profile.user.first_name|default:"—" }}</div>
+  <!-- Info -->
+  <div class="pf-card">
+    <div class="pf-card-header">
+      <div class="pf-card-dot"></div>
+      <div class="pf-card-title">Job Seeker Info</div>
+    </div>
+    <div class="pf-card-body">
+      <div class="pf-grid">
+        <div>
+          <div class="pf-field-label">First Name</div>
+          <div class="pf-field-value">{{ profile.user.first_name|default:"—" }}</div>
         </div>
-
-        <div class="col-md-6">
-          <div class="fw-semibold">Last Name</div>
-          <div class="text-muted">{{ profile.user.last_name|default:"—" }}</div>
+        <div>
+          <div class="pf-field-label">Last Name</div>
+          <div class="pf-field-value">{{ profile.user.last_name|default:"—" }}</div>
         </div>
-
-        <div class="col-md-6">
-          <div class="fw-semibold">Headline</div>
-          <div class="text-muted">{{ profile.headline|default:"—" }}</div>
+        <div>
+          <div class="pf-field-label">Headline</div>
+          <div class="pf-field-value">{{ profile.headline|default:"—" }}</div>
         </div>
-
-        <div class="col-md-6">
-          <div class="fw-semibold">Location</div>
-          <div class="text-muted">{{ profile.location|default:"—" }}</div>
+        <div>
+          <div class="pf-field-label">Location</div>
+          <div class="pf-field-value">{{ profile.location|default:"—" }}</div>
         </div>
-
-        <div class="col-12">
-          <div class="fw-semibold">Skills</div>
-          <div class="text-muted" style="white-space: pre-wrap;">{{ profile.skills|default:"—" }}</div>
+        <div class="pf-grid-full">
+          <div class="pf-field-label">Skills</div>
+          <div class="pf-field-value" style="white-space:pre-wrap;">{{ profile.skills|default:"—" }}</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Experiences -->
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <div class="d-flex align-items-center justify-content-between mb-3">
-        <h5 class="card-title mb-0">Experience</h5>
-      </div>
-
-      {% if profile.experiences.all %}
-        {% with exps=profile.experiences.all %}
-          {% if exps|length > 0 %}
-            <div class="list-group">
-              {% for exp in exps %}
-                <div class="list-group-item">
-                  <div class="d-flex justify-content-between">
-                    <div class="fw-semibold">{{ exp.role|default:"(No role)" }} — {{ exp.company|default:"(No company)" }}</div>
-                    <div class="text-muted small">
-                      {{ exp.start_date|default:"" }}{% if exp.start_date and exp.end_date %} – {% endif %}{{ exp.end_date|default:"" }}
-                    </div>
-                  </div>
-                  {% if exp.description %}
-                    <div class="text-muted mt-2" style="white-space: pre-wrap;">{{ exp.description }}</div>
-                  {% endif %}
-                </div>
-              {% endfor %}
+  <!-- Experience -->
+  <div class="pf-card">
+    <div class="pf-card-header">
+      <div class="pf-card-dot"></div>
+      <div class="pf-card-title">Experience</div>
+    </div>
+    <div class="pf-card-body">
+      {% with exps=profile.experiences.all %}
+        {% if exps %}
+          {% for exp in exps %}
+            <div class="pf-item">
+              <div class="pf-item-title">{{ exp.role|default:"(No role)" }}</div>
+              <div class="pf-item-sub">{{ exp.company|default:"(No company)" }}</div>
+              <div class="pf-item-date">
+                {{ exp.start_date|default:"" }}{% if exp.start_date and exp.end_date %} – {% endif %}{{ exp.end_date|default:"" }}
+              </div>
+              {% if exp.description %}
+                <div class="pf-item-desc">{{ exp.description }}</div>
+              {% endif %}
             </div>
-          {% else %}
-            <div class="text-muted">No experience added yet.</div>
-          {% endif %}
-        {% endwith %}
-      {% else %}
-        <div class="text-muted">No experience added yet.</div>
-      {% endif %}
+          {% endfor %}
+        {% else %}
+          <div class="pf-empty">No experience added yet.</div>
+        {% endif %}
+      {% endwith %}
     </div>
   </div>
 
   <!-- Education -->
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <h5 class="card-title mb-3">Education</h5>
-
+  <div class="pf-card">
+    <div class="pf-card-header">
+      <div class="pf-card-dot"></div>
+      <div class="pf-card-title">Education</div>
+    </div>
+    <div class="pf-card-body">
       {% if profile.education.all %}
         {% for edu in profile.education.all %}
-          <div class="border rounded p-3 mb-3">
-            <div class="fw-bold">{{ edu.institution }}</div>
-            <div class="text-muted">
-              {{ edu.degree }} • Class of {{ edu.graduation_year }}
-            </div>
+          <div class="pf-item">
+            <div class="pf-item-title">{{ edu.institution }}</div>
+            <div class="pf-item-sub">{{ edu.degree }}</div>
+            <div class="pf-item-date">Class of {{ edu.graduation_year }}</div>
           </div>
-        {% empty %}
-          <div class="text-muted">No education added yet.</div>
         {% endfor %}
       {% else %}
-        <div class="text-muted">No education added yet.</div>
+        <div class="pf-empty">No education added yet.</div>
       {% endif %}
     </div>
   </div>
 
   <!-- Projects -->
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <h5 class="card-title mb-3">Projects</h5>
-
+  <div class="pf-card">
+    <div class="pf-card-header">
+      <div class="pf-card-dot"></div>
+      <div class="pf-card-title">Projects</div>
+    </div>
+    <div class="pf-card-body">
       {% if profile.projects.all %}
         {% for proj in profile.projects.all %}
-          <div class="border rounded p-3 mb-3">
-            <div class="fw-bold">{{ proj.title }}</div>
-
+          <div class="pf-item">
+            <div class="pf-item-title">{{ proj.title }}</div>
             {% if proj.url %}
-              <div class="mb-2">
-                <a href="{{ proj.url }}" target="_blank">{{ proj.url }}</a>
-              </div>
+              <a href="{{ proj.url }}" target="_blank" class="pf-item-link">{{ proj.url }}</a>
             {% endif %}
-
             {% if proj.description %}
-              <div class="text-muted" style="white-space: pre-wrap;">
-                {{ proj.description }}
-              </div>
+              <div class="pf-item-desc">{{ proj.description }}</div>
             {% endif %}
           </div>
-        {% empty %}
-          <div class="text-muted">No projects added yet.</div>
         {% endfor %}
       {% else %}
-        <div class="text-muted">No projects added yet.</div>
+        <div class="pf-empty">No projects added yet.</div>
       {% endif %}
     </div>
   </div>
 
   <!-- Links -->
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <h5 class="card-title mb-3">Links</h5>
-
+  <div class="pf-card">
+    <div class="pf-card-header">
+      <div class="pf-card-dot"></div>
+      <div class="pf-card-title">Links</div>
+    </div>
+    <div class="pf-card-body">
       {% if profile.links.all %}
         {% for link in profile.links.all %}
-          <div class="border rounded p-3 mb-3">
-            <div class="fw-bold">{{ link.site }}</div>
-
+          <div class="pf-item">
+            <div class="pf-item-title">{{ link.site }}</div>
             {% if link.url %}
-              <div class="mb-2">
-                <a href="{{ link.url }}" target="_blank">{{ link.url }}</a>
-              </div>
+              <a href="{{ link.url }}" target="_blank" class="pf-item-link">{{ link.url }}</a>
             {% endif %}
           </div>
-        {% empty %}
-          <div class="text-muted">No links added yet.</div>
         {% endfor %}
       {% else %}
-        <div class="text-muted">No links added yet.</div>
+        <div class="pf-empty">No links added yet.</div>
       {% endif %}
     </div>
   </div>
+
+</div>
+
 {% endblock %}

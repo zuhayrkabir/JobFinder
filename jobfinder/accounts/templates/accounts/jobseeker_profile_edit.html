@@ -2,190 +2,318 @@
 {% load static %}
 
 {% block content %}
-<head>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBh9BMY="
-    crossorigin=""/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin=""></script>
-</head>
-<div class="container py-4">
-  <div class="d-flex align-items-center justify-content-between mb-3">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:      #003057;
+  --navy-mid:  #004080;
+  --navy-light:#e8eef5;
+  --gold:      #B3A369;
+  --gold-bright:#c9b84c;
+  --gold-light:#f5f1e3;
+  --white:     #ffffff;
+  --gray-100:  #f4f6f9;
+  --gray-200:  #eef0f4;
+  --gray-400:  #a0a8b8;
+  --gray-600:  #5a6170;
+  --text:      #1a2235;
+  --danger:    #c0392b;
+  --radius:    14px;
+  --shadow-sm: 0 1px 4px rgba(0,30,80,0.08);
+  --shadow-md: 0 4px 16px rgba(0,30,80,0.12);
+}
+* { box-sizing: border-box; }
+body { font-family: 'Barlow', sans-serif; background: var(--gray-100); color: var(--text); }
+
+.pe-page { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+
+.pe-header {
+  background: var(--navy);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-md);
+  position: relative; overflow: hidden;
+}
+.pe-header::before {
+  content: '';
+  position: absolute;
+  right: -20px; top: -30px;
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  background: rgba(179,163,105,0.1);
+}
+.pe-header h2 {
+  margin: 0;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 800;
+  color: var(--white); letter-spacing: 0.05em; text-transform: uppercase;
+}
+.pe-header .sub { font-size: 12px; color: var(--gold); margin-top: 3px; }
+.pe-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--white); border-radius: 8px; text-decoration: none;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  transition: all 0.15s; position: relative; z-index: 1;
+}
+.pe-back:hover { background: rgba(255,255,255,0.18); color: var(--white); }
+
+.pe-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--gray-200);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.pe-card-header {
+  background: var(--navy);
+  padding: 11px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.pe-card-header-left { display: flex; align-items: center; gap: 9px; }
+.pe-card-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
+.pe-card-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px; font-weight: 700;
+  color: var(--white); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.pe-card-body { padding: 20px; }
+
+/* Form controls */
+.pe-label {
+  display: block;
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--navy); opacity: 0.6;
+  margin-bottom: 5px;
+}
+.pe-card-body input[type="text"],
+.pe-card-body input[type="url"],
+.pe-card-body input[type="number"],
+.pe-card-body input[type="date"],
+.pe-card-body textarea,
+.pe-card-body select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--gray-200);
+  font-family: 'Barlow', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--white);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pe-card-body input:focus,
+.pe-card-body textarea:focus,
+.pe-card-body select:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(0,48,87,0.1);
+}
+.pe-card-body textarea { min-height: 90px; resize: vertical; }
+.pe-hint { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+.pe-error { font-size: 11px; color: var(--danger); margin-top: 4px; }
+.pe-alert { background: #fdf0ee; border: 1px solid rgba(192,57,43,0.2); border-radius: 8px; padding: 10px 14px; font-size: 13px; color: var(--danger); margin-bottom: 14px; }
+
+.pe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pe-grid-full { grid-column: 1 / -1; }
+
+/* Formset items */
+.pe-formset-list { display: flex; flex-direction: column; gap: 12px; }
+.pe-formset-item {
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+/* Add button */
+.pe-add-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  background: rgba(179,163,105,0.15);
+  border: 1.5px solid rgba(179,163,105,0.4);
+  color: var(--navy); border-radius: 7px; cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  font-size: 12px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  transition: all 0.15s;
+}
+.pe-add-btn:hover { background: var(--gold-light); border-color: var(--gold); }
+
+/* Delete checkbox */
+.pe-delete-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.pe-delete-row label { font-size: 12px; color: var(--danger); font-weight: 600; cursor: pointer; }
+.pe-delete-row input[type="checkbox"] { accent-color: var(--danger); }
+
+/* Map */
+#profileMap { height: 280px; border-radius: 10px; border: 1.5px solid var(--gray-200); overflow: hidden; }
+
+/* Bottom actions */
+.pe-footer { display: flex; gap: 10px; margin-top: 6px; }
+.pe-save-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 24px;
+  background: var(--navy); color: var(--white);
+  border: none; border-radius: 8px; cursor: pointer;
+  font-family: 'Barlow', sans-serif;
+  font-size: 14px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+  transition: all 0.15s;
+}
+.pe-save-btn:hover { background: var(--navy-mid); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.pe-cancel-btn {
+  display: inline-flex; align-items: center;
+  padding: 11px 20px;
+  background: transparent; color: var(--gray-600);
+  border: 1.5px solid var(--gray-200); border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px; font-weight: 600;
+  transition: all 0.15s;
+}
+.pe-cancel-btn:hover { border-color: var(--navy); color: var(--navy); }
+
+.pe-empty { font-size: 13px; color: var(--gray-400); font-style: italic; }
+</style>
+
+<div class="pe-page">
+
+  <div class="pe-header">
     <div>
-      <h2 class="mb-0">Edit Profile</h2>
-      <div class="text-muted small">Update your profile info and add experiences, education, projects, and links.</div>
+      <h2>Edit Profile</h2>
+      <div class="sub">Update your info, experience, projects, and links.</div>
     </div>
-    <a href="{% url 'accounts.profile' %}" class="btn btn-outline-secondary">
-      <i class="fa-solid fa-arrow-left me-2"></i>Back
-    </a>
+    <a href="{% url 'accounts.profile' %}" class="pe-back">← Back</a>
   </div>
 
   <form method="post" novalidate>
     {% csrf_token %}
 
-    <!-- JobSeeker fields -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <h5 class="card-title mb-3">Job Seeker Info</h5>
-
+    <!-- Info -->
+    <div class="pe-card">
+      <div class="pe-card-header">
+        <div class="pe-card-header-left">
+          <div class="pe-card-dot"></div>
+          <div class="pe-card-title">Job Seeker Info</div>
+        </div>
+      </div>
+      <div class="pe-card-body">
         {% if form.non_field_errors %}
-          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          <div class="pe-alert">{{ form.non_field_errors }}</div>
         {% endif %}
-
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label" for="id_first_name">First Name</label>
-            <input
-              id="id_first_name"
-              type="text"
-              name="first_name"
-              class="form-control"
-              value="{{ first_name_value|default:'' }}"
-            />
+        <div class="pe-grid">
+          <div>
+            <label class="pe-label" for="id_first_name">First Name</label>
+            <input id="id_first_name" type="text" name="first_name" value="{{ first_name_value|default:'' }}" />
           </div>
-
-          <div class="col-md-6">
-            <label class="form-label" for="id_last_name">Last Name</label>
-            <input
-              id="id_last_name"
-              type="text"
-              name="last_name"
-              class="form-control"
-              value="{{ last_name_value|default:'' }}"
-            />
+          <div>
+            <label class="pe-label" for="id_last_name">Last Name</label>
+            <input id="id_last_name" type="text" name="last_name" value="{{ last_name_value|default:'' }}" />
           </div>
-
-          <div class="col-md-6">
-            <label class="form-label" for="{{ form.headline.id_for_label }}">Headline</label>
+          <div>
+            <label class="pe-label" for="{{ form.headline.id_for_label }}">Headline</label>
             {{ form.headline }}
-            {% if form.headline.errors %}<div class="text-danger small">{{ form.headline.errors }}</div>{% endif %}
+            {% if form.headline.errors %}<div class="pe-error">{{ form.headline.errors }}</div>{% endif %}
           </div>
-
-          <div class="col-md-6">
-            <label class="form-label" for="{{ form.location.id_for_label }}">Location</label>
+          <div>
+            <label class="pe-label" for="{{ form.location.id_for_label }}">Location</label>
             {{ form.location }}
-            {% if form.location.errors %}<div class="text-danger small">{{ form.location.errors }}</div>{% endif %}
+            {% if form.location.errors %}<div class="pe-error">{{ form.location.errors }}</div>{% endif %}
           </div>
-
-          <div class="col-12">
-            <label class="form-label">Set Location on Map</label>
-            <div id="profileMap" style="height:300px;"></div>
+          <div class="pe-grid-full">
+            <label class="pe-label">Set Location on Map</label>
+            <div id="profileMap"></div>
           </div>
-
           <input type="hidden" id="id_latitude" name="latitude" value="{{ profile.latitude }}">
           <input type="hidden" id="id_longitude" name="longitude" value="{{ profile.longitude }}">
-
-          <div class="col-12">
-            <label class="form-label" for="{{ form.skills.id_for_label }}">Skills</label>
+          <div class="pe-grid-full">
+            <label class="pe-label" for="{{ form.skills.id_for_label }}">Skills</label>
             {{ form.skills }}
-            {% if form.skills.errors %}<div class="text-danger small">{{ form.skills.errors }}</div>{% endif %}
+            {% if form.skills.errors %}<div class="pe-error">{{ form.skills.errors }}</div>{% endif %}
           </div>
         </div>
       </div>
     </div>
 
-    <!-- EXPERIENCE FORMSET -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h5 class="card-title mb-0">Experience</h5>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('exp')">
-            <i class="fa-solid fa-plus me-2"></i>Add Experience
-          </button>
+    <!-- Experience -->
+    <div class="pe-card">
+      <div class="pe-card-header">
+        <div class="pe-card-header-left">
+          <div class="pe-card-dot"></div>
+          <div class="pe-card-title">Experience</div>
         </div>
-
+        <button type="button" class="pe-add-btn" onclick="addForm('exp')">+ Add Experience</button>
+      </div>
+      <div class="pe-card-body">
         {{ experience_formset.management_form }}
-
         {% if experience_formset.non_form_errors %}
-          <div class="alert alert-danger">{{ experience_formset.non_form_errors }}</div>
+          <div class="pe-alert">{{ experience_formset.non_form_errors }}</div>
         {% endif %}
-
-        <div id="exp-forms" class="vstack gap-3">
+        <div id="exp-forms" class="pe-formset-list">
           {% for f in experience_formset %}
             {% for h in f.hidden_fields %}{{ h }}{% endfor %}
-            <div class="border rounded p-3">
-              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
-
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label">Company</label>
+            <div class="pe-formset-item">
+              {% if f.non_field_errors %}<div class="pe-error" style="margin-bottom:10px;">{{ f.non_field_errors }}</div>{% endif %}
+              <div class="pe-grid">
+                <div>
+                  <label class="pe-label">Company</label>
                   {{ f.company }}
-                  {% if f.company.errors %}<div class="text-danger small">{{ f.company.errors }}</div>{% endif %}
+                  {% if f.company.errors %}<div class="pe-error">{{ f.company.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-md-6">
-                  <label class="form-label">Role</label>
+                <div>
+                  <label class="pe-label">Role</label>
                   {{ f.role }}
-                  {% if f.role.errors %}<div class="text-danger small">{{ f.role.errors }}</div>{% endif %}
+                  {% if f.role.errors %}<div class="pe-error">{{ f.role.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-md-6">
-                  <label class="form-label">Start date</label>
+                <div>
+                  <label class="pe-label">Start Date</label>
                   {{ f.start_date }}
-                  {% if f.start_date.errors %}<div class="text-danger small">{{ f.start_date.errors }}</div>{% endif %}
+                  {% if f.start_date.errors %}<div class="pe-error">{{ f.start_date.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-md-6">
-                  <label class="form-label">End date</label>
+                <div>
+                  <label class="pe-label">End Date</label>
                   {{ f.end_date }}
-                  <div class="form-text">Leave blank if this is your current role.</div>
-                  {% if f.end_date.errors %}<div class="text-danger small">{{ f.end_date.errors }}</div>{% endif %}
+                  <div class="pe-hint">Leave blank if current.</div>
+                  {% if f.end_date.errors %}<div class="pe-error">{{ f.end_date.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-12">
-                  <label class="form-label">Description</label>
+                <div class="pe-grid-full">
+                  <label class="pe-label">Description</label>
                   {{ f.description }}
-                  {% if f.description.errors %}<div class="text-danger small">{{ f.description.errors }}</div>{% endif %}
+                  {% if f.description.errors %}<div class="pe-error">{{ f.description.errors }}</div>{% endif %}
                 </div>
-
                 {% if f.DELETE %}
-                  <div class="col-12">
-                    <div class="form-check">
+                  <div class="pe-grid-full">
+                    <div class="pe-delete-row">
                       {{ f.DELETE }}
-                      <label class="form-check-label">Delete this experience</label>
+                      <label>Delete this experience</label>
                     </div>
                   </div>
                 {% endif %}
               </div>
             </div>
           {% empty %}
-            <div class="text-muted">No experience entries yet. Click “Add Experience”.</div>
+            <div class="pe-empty">No experience entries yet. Click "+ Add Experience".</div>
           {% endfor %}
         </div>
-
         <template id="exp-empty-form">
-          <div class="border rounded p-3">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label">Company</label>
-                {{ experience_formset.empty_form.company }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Role</label>
-                {{ experience_formset.empty_form.role }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">Start date</label>
-                {{ experience_formset.empty_form.start_date }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">End date</label>
-                {{ experience_formset.empty_form.end_date }}
-                <div class="form-text">Leave blank if current.</div>
-              </div>
-              <div class="col-12">
-                <label class="form-label">Description</label>
-                {{ experience_formset.empty_form.description }}
-              </div>
-
+          <div class="pe-formset-item">
+            <div class="pe-grid">
+              <div><label class="pe-label">Company</label>{{ experience_formset.empty_form.company }}</div>
+              <div><label class="pe-label">Role</label>{{ experience_formset.empty_form.role }}</div>
+              <div><label class="pe-label">Start Date</label>{{ experience_formset.empty_form.start_date }}</div>
+              <div><label class="pe-label">End Date</label>{{ experience_formset.empty_form.end_date }}<div class="pe-hint">Leave blank if current.</div></div>
+              <div class="pe-grid-full"><label class="pe-label">Description</label>{{ experience_formset.empty_form.description }}</div>
               {% if experience_formset.empty_form.DELETE %}
-                <div class="col-12">
-                  <div class="form-check">
-                    {{ experience_formset.empty_form.DELETE }}
-                    <label class="form-check-label">Delete this experience</label>
-                  </div>
-                </div>
+                <div class="pe-grid-full"><div class="pe-delete-row">{{ experience_formset.empty_form.DELETE }}<label>Delete this experience</label></div></div>
               {% endif %}
             </div>
           </div>
@@ -193,85 +321,58 @@
       </div>
     </div>
 
-    <!-- EDUCATION FORMSET -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h5 class="card-title mb-0">Education</h5>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('edu')">
-            <i class="fa-solid fa-plus me-2"></i>Add Education
-          </button>
+    <!-- Education -->
+    <div class="pe-card">
+      <div class="pe-card-header">
+        <div class="pe-card-header-left">
+          <div class="pe-card-dot"></div>
+          <div class="pe-card-title">Education</div>
         </div>
-
+        <button type="button" class="pe-add-btn" onclick="addForm('edu')">+ Add Education</button>
+      </div>
+      <div class="pe-card-body">
         {{ education_formset.management_form }}
-
         {% if education_formset.non_form_errors %}
-          <div class="alert alert-danger">{{ education_formset.non_form_errors }}</div>
+          <div class="pe-alert">{{ education_formset.non_form_errors }}</div>
         {% endif %}
-
-        <div id="edu-forms" class="vstack gap-3">
+        <div id="edu-forms" class="pe-formset-list">
           {% for f in education_formset %}
             {% for h in f.hidden_fields %}{{ h }}{% endfor %}
-            <div class="border rounded p-3">
-              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
-
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label">Institution</label>
+            <div class="pe-formset-item">
+              {% if f.non_field_errors %}<div class="pe-error" style="margin-bottom:10px;">{{ f.non_field_errors }}</div>{% endif %}
+              <div class="pe-grid">
+                <div>
+                  <label class="pe-label">Institution</label>
                   {{ f.institution }}
-                  {% if f.institution.errors %}<div class="text-danger small">{{ f.institution.errors }}</div>{% endif %}
+                  {% if f.institution.errors %}<div class="pe-error">{{ f.institution.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-md-4">
-                  <label class="form-label">Degree</label>
+                <div>
+                  <label class="pe-label">Degree</label>
                   {{ f.degree }}
-                  {% if f.degree.errors %}<div class="text-danger small">{{ f.degree.errors }}</div>{% endif %}
+                  {% if f.degree.errors %}<div class="pe-error">{{ f.degree.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-md-2">
-                  <label class="form-label">Graduation year</label>
+                <div>
+                  <label class="pe-label">Graduation Year</label>
                   {{ f.graduation_year }}
-                  {% if f.graduation_year.errors %}<div class="text-danger small">{{ f.graduation_year.errors }}</div>{% endif %}
+                  {% if f.graduation_year.errors %}<div class="pe-error">{{ f.graduation_year.errors }}</div>{% endif %}
                 </div>
-
                 {% if f.DELETE %}
-                  <div class="col-12">
-                    <div class="form-check">
-                      {{ f.DELETE }}
-                      <label class="form-check-label">Delete this education</label>
-                    </div>
-                  </div>
+                  <div class="pe-grid-full"><div class="pe-delete-row">{{ f.DELETE }}<label>Delete this education</label></div></div>
                 {% endif %}
               </div>
             </div>
           {% empty %}
-            <div class="text-muted">No education entries yet. Click “Add Education”.</div>
+            <div class="pe-empty">No education entries yet. Click "+ Add Education".</div>
           {% endfor %}
         </div>
-
         <template id="edu-empty-form">
-          <div class="border rounded p-3">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label">Institution</label>
-                {{ education_formset.empty_form.institution }}
-              </div>
-              <div class="col-md-4">
-                <label class="form-label">Degree</label>
-                {{ education_formset.empty_form.degree }}
-              </div>
-              <div class="col-md-2">
-                <label class="form-label">Graduation year</label>
-                {{ education_formset.empty_form.graduation_year }}
-              </div>
-
+          <div class="pe-formset-item">
+            <div class="pe-grid">
+              <div><label class="pe-label">Institution</label>{{ education_formset.empty_form.institution }}</div>
+              <div><label class="pe-label">Degree</label>{{ education_formset.empty_form.degree }}</div>
+              <div><label class="pe-label">Graduation Year</label>{{ education_formset.empty_form.graduation_year }}</div>
               {% if education_formset.empty_form.DELETE %}
-                <div class="col-12">
-                  <div class="form-check">
-                    {{ education_formset.empty_form.DELETE }}
-                    <label class="form-check-label">Delete this education</label>
-                  </div>
-                </div>
+                <div class="pe-grid-full"><div class="pe-delete-row">{{ education_formset.empty_form.DELETE }}<label>Delete this education</label></div></div>
               {% endif %}
             </div>
           </div>
@@ -279,85 +380,58 @@
       </div>
     </div>
 
-    <!-- PROJECT FORMSET -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h5 class="card-title mb-0">Projects</h5>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('proj')">
-            <i class="fa-solid fa-plus me-2"></i>Add Project
-          </button>
+    <!-- Projects -->
+    <div class="pe-card">
+      <div class="pe-card-header">
+        <div class="pe-card-header-left">
+          <div class="pe-card-dot"></div>
+          <div class="pe-card-title">Projects</div>
         </div>
-
+        <button type="button" class="pe-add-btn" onclick="addForm('proj')">+ Add Project</button>
+      </div>
+      <div class="pe-card-body">
         {{ project_formset.management_form }}
-
         {% if project_formset.non_form_errors %}
-          <div class="alert alert-danger">{{ project_formset.non_form_errors }}</div>
+          <div class="pe-alert">{{ project_formset.non_form_errors }}</div>
         {% endif %}
-
-        <div id="proj-forms" class="vstack gap-3">
+        <div id="proj-forms" class="pe-formset-list">
           {% for f in project_formset %}
             {% for h in f.hidden_fields %}{{ h }}{% endfor %}
-            <div class="border rounded p-3">
-              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
-
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label">Title</label>
+            <div class="pe-formset-item">
+              {% if f.non_field_errors %}<div class="pe-error" style="margin-bottom:10px;">{{ f.non_field_errors }}</div>{% endif %}
+              <div class="pe-grid">
+                <div>
+                  <label class="pe-label">Title</label>
                   {{ f.title }}
-                  {% if f.title.errors %}<div class="text-danger small">{{ f.title.errors }}</div>{% endif %}
+                  {% if f.title.errors %}<div class="pe-error">{{ f.title.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-md-6">
-                  <label class="form-label">URL (optional)</label>
+                <div>
+                  <label class="pe-label">URL (optional)</label>
                   {{ f.url }}
-                  {% if f.url.errors %}<div class="text-danger small">{{ f.url.errors }}</div>{% endif %}
+                  {% if f.url.errors %}<div class="pe-error">{{ f.url.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-12">
-                  <label class="form-label">Description</label>
+                <div class="pe-grid-full">
+                  <label class="pe-label">Description</label>
                   {{ f.description }}
-                  {% if f.description.errors %}<div class="text-danger small">{{ f.description.errors }}</div>{% endif %}
+                  {% if f.description.errors %}<div class="pe-error">{{ f.description.errors }}</div>{% endif %}
                 </div>
-
                 {% if f.DELETE %}
-                  <div class="col-12">
-                    <div class="form-check">
-                      {{ f.DELETE }}
-                      <label class="form-check-label">Delete this project</label>
-                    </div>
-                  </div>
+                  <div class="pe-grid-full"><div class="pe-delete-row">{{ f.DELETE }}<label>Delete this project</label></div></div>
                 {% endif %}
               </div>
             </div>
           {% empty %}
-            <div class="text-muted">No projects yet. Click “Add Project”.</div>
+            <div class="pe-empty">No projects yet. Click "+ Add Project".</div>
           {% endfor %}
         </div>
-
         <template id="proj-empty-form">
-          <div class="border rounded p-3">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label">Title</label>
-                {{ project_formset.empty_form.title }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">URL (optional)</label>
-                {{ project_formset.empty_form.url }}
-              </div>
-              <div class="col-12">
-                <label class="form-label">Description</label>
-                {{ project_formset.empty_form.description }}
-              </div>
-
+          <div class="pe-formset-item">
+            <div class="pe-grid">
+              <div><label class="pe-label">Title</label>{{ project_formset.empty_form.title }}</div>
+              <div><label class="pe-label">URL (optional)</label>{{ project_formset.empty_form.url }}</div>
+              <div class="pe-grid-full"><label class="pe-label">Description</label>{{ project_formset.empty_form.description }}</div>
               {% if project_formset.empty_form.DELETE %}
-                <div class="col-12">
-                  <div class="form-check">
-                    {{ project_formset.empty_form.DELETE }}
-                    <label class="form-check-label">Delete this project</label>
-                  </div>
-                </div>
+                <div class="pe-grid-full"><div class="pe-delete-row">{{ project_formset.empty_form.DELETE }}<label>Delete this project</label></div></div>
               {% endif %}
             </div>
           </div>
@@ -365,75 +439,52 @@
       </div>
     </div>
 
-    <!-- LINK FORMSET -->
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h5 class="card-title mb-0">Links</h5>
-          <button type="button" class="btn btn-sm btn-outline-primary" onclick="addForm('link')">
-            <i class="fa-solid fa-plus me-2"></i>Add Link
-          </button>
+    <!-- Links -->
+    <div class="pe-card">
+      <div class="pe-card-header">
+        <div class="pe-card-header-left">
+          <div class="pe-card-dot"></div>
+          <div class="pe-card-title">Links</div>
         </div>
-
+        <button type="button" class="pe-add-btn" onclick="addForm('link')">+ Add Link</button>
+      </div>
+      <div class="pe-card-body">
         {{ link_formset.management_form }}
-
         {% if link_formset.non_form_errors %}
-          <div class="alert alert-danger">{{ link_formset.non_form_errors }}</div>
+          <div class="pe-alert">{{ link_formset.non_form_errors }}</div>
         {% endif %}
-
-        <div id="link-forms" class="vstack gap-3">
+        <div id="link-forms" class="pe-formset-list">
           {% for f in link_formset %}
             {% for h in f.hidden_fields %}{{ h }}{% endfor %}
-            <div class="border rounded p-3">
-              {% if f.non_field_errors %}<div class="text-danger small mb-2">{{ f.non_field_errors }}</div>{% endif %}
-
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label">Site</label>
+            <div class="pe-formset-item">
+              {% if f.non_field_errors %}<div class="pe-error" style="margin-bottom:10px;">{{ f.non_field_errors }}</div>{% endif %}
+              <div class="pe-grid">
+                <div>
+                  <label class="pe-label">Site</label>
                   {{ f.site }}
-                  {% if f.site.errors %}<div class="text-danger small">{{ f.site.errors }}</div>{% endif %}
+                  {% if f.site.errors %}<div class="pe-error">{{ f.site.errors }}</div>{% endif %}
                 </div>
-
-                <div class="col-md-6">
-                  <label class="form-label">URL</label>
+                <div>
+                  <label class="pe-label">URL</label>
                   {{ f.url }}
-                  {% if f.url.errors %}<div class="text-danger small">{{ f.url.errors }}</div>{% endif %}
+                  {% if f.url.errors %}<div class="pe-error">{{ f.url.errors }}</div>{% endif %}
                 </div>
-
                 {% if f.DELETE %}
-                  <div class="col-12">
-                    <div class="form-check">
-                      {{ f.DELETE }}
-                      <label class="form-check-label">Delete this link</label>
-                    </div>
-                  </div>
+                  <div class="pe-grid-full"><div class="pe-delete-row">{{ f.DELETE }}<label>Delete this link</label></div></div>
                 {% endif %}
               </div>
             </div>
           {% empty %}
-            <div class="text-muted">No links yet. Click “Add Link”.</div>
+            <div class="pe-empty">No links yet. Click "+ Add Link".</div>
           {% endfor %}
         </div>
-
         <template id="link-empty-form">
-          <div class="border rounded p-3">
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label">Site</label>
-                {{ link_formset.empty_form.site }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label">URL</label>
-                {{ link_formset.empty_form.url }}
-              </div>
-
+          <div class="pe-formset-item">
+            <div class="pe-grid">
+              <div><label class="pe-label">Site</label>{{ link_formset.empty_form.site }}</div>
+              <div><label class="pe-label">URL</label>{{ link_formset.empty_form.url }}</div>
               {% if link_formset.empty_form.DELETE %}
-                <div class="col-12">
-                  <div class="form-check">
-                    {{ link_formset.empty_form.DELETE }}
-                    <label class="form-check-label">Delete this link</label>
-                  </div>
-                </div>
+                <div class="pe-grid-full"><div class="pe-delete-row">{{ link_formset.empty_form.DELETE }}<label>Delete this link</label></div></div>
               {% endif %}
             </div>
           </div>
@@ -441,61 +492,54 @@
       </div>
     </div>
 
-    <div class="d-flex gap-2">
-      <button type="submit" class="btn btn-success">
-        <i class="fa-solid fa-floppy-disk me-2"></i>Save Changes
-      </button>
-      <a href="{% url 'accounts.profile' %}" class="btn btn-outline-secondary">Cancel</a>
+    <div class="pe-footer">
+      <button type="submit" class="pe-save-btn">💾 Save Changes</button>
+      <a href="{% url 'accounts.profile' %}" class="pe-cancel-btn">Cancel</a>
     </div>
+
   </form>
 </div>
 
 <script>
   function addForm(prefix) {
-    const formsContainer = document.getElementById(prefix + '-forms');
+    const formsContainer  = document.getElementById(prefix + '-forms');
     const totalFormsInput = document.getElementById('id_' + prefix + '-TOTAL_FORMS');
-    const emptyTemplate = document.getElementById(prefix + '-empty-form');
-
+    const emptyTemplate   = document.getElementById(prefix + '-empty-form');
     const formIndex = parseInt(totalFormsInput.value, 10);
     const html = emptyTemplate.innerHTML.replaceAll('__prefix__', formIndex);
-
     const wrapper = document.createElement('div');
     wrapper.innerHTML = html;
     formsContainer.appendChild(wrapper.firstElementChild);
-
     totalFormsInput.value = formIndex + 1;
   }
 </script>
+
 <script>
-const map = L.map('profileMap').setView([33.7490, -84.3880], 10);
+  const map = L.map('profileMap').setView([33.7490, -84.3880], 10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap'
+  }).addTo(map);
 
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap'
-}).addTo(map);
+  let marker = null;
+  const latInput = document.getElementById("id_latitude");
+  const lngInput = document.getElementById("id_longitude");
 
-let marker = null;
-
-const latInput = document.getElementById("id_latitude");
-const lngInput = document.getElementById("id_longitude");
-
-map.on('click', function(e) {
-  const lat = e.latlng.lat;
-  const lng = e.latlng.lng;
-
-  if (!marker) {
-    marker = L.marker([lat, lng], { draggable:true }).addTo(map);
-  } else {
-    marker.setLatLng([lat, lng]);
-  }
-
-  latInput.value = lat;
-  lngInput.value = lng;
-
-  marker.on('dragend', function(ev) {
-    const pos = ev.target.getLatLng();
-    latInput.value = pos.lat;
-    lngInput.value = pos.lng;
+  map.on('click', function(e) {
+    const lat = e.latlng.lat;
+    const lng = e.latlng.lng;
+    if (!marker) {
+      marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+    } else {
+      marker.setLatLng([lat, lng]);
+    }
+    latInput.value = lat;
+    lngInput.value = lng;
+    marker.on('dragend', function(ev) {
+      const pos = ev.target.getLatLng();
+      latInput.value = pos.lat;
+      lngInput.value = pos.lng;
+    });
   });
-});
 </script>
+
 {% endblock %}
