@@ -3,11 +3,40 @@
 
 {% block content %}
 
-<div class="container py-4">
-  <div class="alert alert-warning alert-dismissible fade show" role="alert">
-    You have already applied to this job.
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --text:#1a2235;--success:#1a7a4a;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+.aa-page{max-width:480px;margin:80px auto;padding:0 16px;text-align:center;}
+.aa-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-md);padding:36px 32px;}
+.aa-icon{font-size:40px;margin-bottom:16px;}
+.aa-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;}
+.aa-msg{font-size:14px;color:#5a6170;margin-bottom:24px;line-height:1.5;}
+.aa-btn{
+  display:inline-flex;align-items:center;
+  padding:11px 24px;background:var(--navy);color:var(--white);
+  border:none;border-radius:9px;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:0.04em;text-transform:uppercase;
+  transition:all 0.15s;
+}
+.aa-btn:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+</style>
+
+<div class="aa-page">
+  <div class="aa-card">
+    <div class="aa-icon">✓</div>
+    <div class="aa-title">Already Applied</div>
+    <div class="aa-msg">You have already applied to this job.</div>
+    <button class="aa-btn" onclick="history.back()">← Go Back</button>
   </div>
-  <button type="button" class="nav-button" onclick="history.back()">Back</button>
 </div>
 
 {% endblock content %}
