@@ -3,68 +3,227 @@
   {% load static %}
   <head>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{% block title %}JobFinder{% endblock %}</title>
+    <title>{% block title %}BuzzMatch{% endblock %}</title>
 
     <link rel="icon" href="{% static 'img/favicon.ico' %}">
 
     <!-- Bootstrap -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-
-    <!-- Bootstrap JS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Bootrstap Icons ??? I tried this because fontawesome was not rendering -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Local CSS -->
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+
+    {% block extra_styles %}{% endblock %}
+
+    <style>
+      :root {
+        --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+        --gold:#B3A369;--gold-bright:#c9b84c;
+        --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+        --gray-400:#a0a8b8;--text:#1a2235;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+
+      body {
+        font-family: 'Barlow', sans-serif;
+        background: var(--gray-100);
+        color: var(--text);
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      /* ── NAVBAR ── */
+      .navbar {
+        background: var(--navy);
+        border-bottom: 3px solid rgba(179,163,105,0.35);
+        padding: 0 40px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        box-shadow: 0 3px 18px rgba(0,30,80,0.22);
+      }
+
+      .navbar-container {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* LEFT: brand */
+      .navbar-left {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+      }
+
+      .brand-logo {
+        height: 42px;
+        width: auto;
+      }
+
+      .brand-name {
+        font-family: 'Barlow Condensed', sans-serif;
+        font-size: 28px;
+        font-weight: 900;
+        color: var(--white);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .brand-name span {
+        color: var(--gold);
+      }
+
+      /* RIGHT: nav links */
+      .navbar-right {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+      }
+
+      .nav-link {
+        color: rgba(255,255,255,0.75);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        padding: 9px 15px;
+        border-radius: 8px;
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+
+      .nav-link:hover {
+        color: var(--white);
+        background: rgba(255,255,255,0.09);
+      }
+
+      .nav-button {
+        color: var(--navy);
+        background: var(--gold);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 9px 20px;
+        border-radius: 8px;
+        transition: all 0.15s;
+        white-space: nowrap;
+        margin-left: 6px;
+        border: none;
+        cursor: pointer;
+        font-family: 'Barlow', sans-serif;
+      }
+
+      .nav-button:hover {
+        background: var(--gold-bright);
+        transform: translateY(-1px);
+        color: var(--navy);
+      }
+
+      /* ── CONTENT ── */
+      .content {
+        flex: 1;
+      }
+
+      /* ── FOOTER ── */
+      .footer {
+        background: var(--navy);
+        border-top: 1px solid rgba(179,163,105,0.2);
+        padding: 14px 24px;
+      }
+
+      .footer-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .footer-left {
+        font-size: 12px;
+        color: rgba(255,255,255,0.45);
+        font-weight: 500;
+      }
+
+      .footer-right .nav-link {
+        font-size: 12px;
+        color: rgba(255,255,255,0.45);
+        padding: 4px 8px;
+      }
+
+      .footer-right .nav-link:hover {
+        color: var(--gold);
+        background: transparent;
+      }
+
+      /* ── MOBILE ── */
+      @media (max-width: 640px) {
+        .navbar { padding: 0 16px; height: 68px; }
+        .brand-logo { height: 34px; }
+        .brand-name { font-size: 22px; }
+        .nav-link { font-size: 12px; padding: 7px 9px; }
+        .nav-button { font-size: 12px; padding: 7px 13px; }
+      }
+    </style>
   </head>
 
-  <body class="site">
+  <body>
 
     <!-- NAVBAR -->
     <header class="navbar">
-  <div class="navbar-container">
+      <div class="navbar-container">
 
-    <!-- LEFT -->
-    <div class="navbar-left">
-      <a href="/" class="brand">
-        <img src="{% static 'img/logo.png' %}" class="brand-logo" alt="Logo">
-        <span class="brand-name">BuzzMatch</span>
-      </a>
-    </div>
+        <!-- LEFT: logo + name -->
+        <div class="navbar-left">
+          <a href="/" class="brand">
+            <img src="{% static 'img/logo.png' %}" class="brand-logo" alt="Logo">
+            <span class="brand-name">Buzz<span>Match</span></span>
+          </a>
+        </div>
 
-    <!-- RIGHT -->
-     <div class="navbar-right">
-      <a href="{% url 'jobs.index' %}" class="nav-link">Jobs</a>
+        <!-- RIGHT: nav links -->
+        <div class="navbar-right">
+          <a href="{% url 'jobs.index' %}" class="nav-link">Jobs</a>
 
-      {% if user.is_authenticated %}
+          {% if user.is_authenticated %}
+            {% if user.recruiter_profile %}
+              <a href="{% url 'candidates_index' %}" class="nav-link">Candidates</a>
+            {% endif %}
+            <a href="{% url 'messaging:inbox' %}" class="nav-link">Messages</a>
+            <a href="{% url 'accounts.profile' %}" class="nav-link">Profile</a>
+            <a href="{% url 'applications.index' %}" class="nav-link">Applications</a>
+            <a href="{% url 'accounts.logout' %}" class="nav-link">Logout ({{ user.email }})</a>
+          {% else %}
+            <a href="{% url 'accounts.login' %}" class="nav-link">Login</a>
+            <a href="{% url 'accounts.signup' %}" class="nav-button">Sign Up</a>
+          {% endif %}
+        </div>
 
-        {% if user.recruiter_profile %}
-          <a href="{% url 'candidates_index' %}" class="nav-link">Candidates</a>
-        {% endif %}
-        <a href="{% url 'messaging:inbox' %}" class="nav-link">Messages</a>
-        <a href="{% url 'accounts.profile' %}" class="nav-link">Profile</a>
-        <a href="{% url 'applications.index' %}" class="nav-link">Applications</a>
-        <a href="{% url 'accounts.logout' %}" class="nav-link">Logout ({{ user.email }})</a>
-
-      {% else %}
-        <a href="{% url 'accounts.login' %}" class="nav-link">Login</a>
-        <a href="{% url 'accounts.signup' %}" class="nav-button">Sign Up</a>
-      {% endif %}
-    </div>
-    
-  </div>
-</header>
-
-
+      </div>
+    </header>
 
     <!-- PAGE CONTENT -->
     <main class="content">
@@ -74,12 +233,11 @@
     <!-- FOOTER -->
     <footer class="footer">
       <div class="footer-container">
-        <span class="footer-left">© 2026 JobFinder</span>
-        
+        <span class="footer-left">© 2026 BuzzMatch</span>
         <span class="footer-right">
           <a href="{% url 'home.about' %}" class="nav-link">About</a>
         </span>
-       </div> 
+      </div>
     </footer>
 
     <script src="{% static 'js/typing.js' %}"></script>
