@@ -1,23 +1,75 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="p-3 mt-4">
-  <div class="container">
-    <div class="row justify-content-center">
-      <div class="col-md-8">
-        <div class="card shadow p-3 mb-4 rounded">
-          <div class="card-body">
-            <h2>Sign Up</h2>
-            <hr />
-            <form method="POST">
-              {% csrf_token %}
-              {{ form.as_p }}
-              <button type="submit" name="role" value="seeker" class="btn btn-primary">Sign Up as Job Seeker</button>
-              <button type="submit" name="role" value="recruiter" class="btn btn-secondary">Sign Up as Recruiter</button>
-            </form>
-          </div>
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--gold-bright:#c9b84c;--gold-light:#f5f1e3;
+  --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --gray-400:#a0a8b8;--gray-600:#5a6170;--text:#1a2235;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+
+.su-page{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:32px 16px;}
+.su-card{width:100%;max-width:460px;background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-md);overflow:hidden;}
+.su-card-header{background:var(--navy);padding:22px 28px;position:relative;overflow:hidden;}
+.su-card-header::before{content:'';position:absolute;right:-24px;top:-32px;width:130px;height:130px;border-radius:50%;background:rgba(179,163,105,0.12);}
+.su-card-header h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:26px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;position:relative;z-index:1;}
+.su-card-header .sub{font-size:12px;color:var(--gold);margin-top:4px;position:relative;z-index:1;}
+.su-card-body{padding:24px 28px;}
+
+/* Django form.as_p styles */
+.su-card-body p{margin-bottom:14px;}
+.su-card-body label{display:block;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);opacity:0.6;margin-bottom:5px;}
+.su-card-body input[type="text"],
+.su-card-body input[type="email"],
+.su-card-body input[type="password"]{
+  width:100%;padding:10px 12px;border-radius:8px;
+  border:1.5px solid var(--gray-200);
+  font-family:'Barlow',sans-serif;font-size:14px;color:var(--text);
+  background:var(--white);transition:border-color 0.15s,box-shadow 0.15s;
+}
+.su-card-body input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,48,87,0.1);}
+.su-card-body ul{list-style:none;padding:0;margin:4px 0 0;}
+.su-card-body ul li{font-size:11px;color:#c0392b;}
+.su-card-body .helptext{font-size:11px;color:var(--gray-400);margin-top:3px;display:block;}
+
+.su-divider{border:none;border-top:1px solid var(--gray-200);margin:20px 0;}
+
+.su-btn-group{display:flex;flex-direction:column;gap:10px;}
+.su-btn{
+  width:100%;padding:12px;border:none;border-radius:9px;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;
+}
+.su-btn-seeker{background:var(--navy);color:var(--white);}
+.su-btn-seeker:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.su-btn-recruiter{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.su-btn-recruiter:hover{background:var(--navy-light);}
+</style>
+
+<div class="su-page">
+  <div class="su-card">
+    <div class="su-card-header">
+      <h2>Sign Up</h2>
+      <div class="sub">Create your BuzzMatch account</div>
+    </div>
+    <div class="su-card-body">
+      <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <hr class="su-divider">
+        <div class="su-btn-group">
+          <button type="submit" name="role" value="seeker" class="su-btn su-btn-seeker">Sign Up as Job Seeker</button>
+          <button type="submit" name="role" value="recruiter" class="su-btn su-btn-recruiter">Sign Up as Recruiter</button>
         </div>
-      </div>
+      </form>
     </div>
   </div>
 </div>
+
 {% endblock content %}
