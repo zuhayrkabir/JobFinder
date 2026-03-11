@@ -1,28 +1,78 @@
 {% extends "base.html" %}
 {% block content %}
-<div style="display:flex; justify-content:space-between; align-items:center;">
-  <h1>Messages</h1>
-  <a href="{% url 'messaging:start_thread' %}" class="nav-button">+ New Conversation</a>
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--gold-bright:#c9b84c;--gold-light:#f5f1e3;
+  --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --gray-400:#a0a8b8;--gray-600:#5a6170;--text:#1a2235;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+.inbox-page{max-width:760px;margin:0 auto;padding:24px 16px;}
+.inbox-header{background:var(--navy);border-radius:var(--radius);padding:16px 22px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-md);position:relative;overflow:hidden;}
+.inbox-header::before{content:'';position:absolute;right:-20px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(179,163,105,0.1);}
+.inbox-header h1{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;}
+.inbox-new-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 16px;background:var(--gold);color:var(--navy);
+  border-radius:8px;text-decoration:none;
+  font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
+  transition:all 0.15s;position:relative;z-index:1;
+}
+.inbox-new-btn:hover{background:var(--gold-bright);transform:translateY(-1px);color:var(--navy);}
+
+.inbox-list{display:flex;flex-direction:column;gap:8px;}
+.inbox-thread{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;
+  background:var(--white);border-radius:var(--radius);
+  border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);
+  text-decoration:none;transition:all 0.15s;
+}
+.inbox-thread:hover{border-color:var(--navy);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.inbox-avatar{
+  width:42px;height:42px;border-radius:12px;flex-shrink:0;
+  background:var(--navy);color:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;
+}
+.inbox-thread-info{flex:1;min-width:0;}
+.inbox-thread-name{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inbox-thread-time{font-size:12px;color:var(--gray-400);margin-top:2px;}
+.inbox-arrow{color:var(--gray-300);font-size:16px;}
+
+.inbox-empty{font-size:14px;color:var(--gray-400);font-style:italic;padding:32px 0;text-align:center;}
+</style>
+
+<div class="inbox-page">
+
+  <div class="inbox-header">
+    <h1>Messages</h1>
+    <a href="{% url 'messaging:start_thread' %}" class="inbox-new-btn">+ New Conversation</a>
+  </div>
+
+  {% if threads %}
+    <div class="inbox-list">
+      {% for t in threads %}
+        <a href="{% url 'messaging:thread_detail' t.thread.id %}" class="inbox-thread">
+          <div class="inbox-avatar">{{ t.other_email|slice:":1"|upper }}</div>
+          <div class="inbox-thread-info">
+            <div class="inbox-thread-name">{{ t.other_email }}</div>
+            <div class="inbox-thread-time">{{ t.updated_at }}</div>
+          </div>
+          <div class="inbox-arrow">›</div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="inbox-empty">No conversations yet.</div>
+  {% endif %}
+
 </div>
 
-{% if threads %}
-  <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
-    {% for t in threads %}
-      <a href="{% url 'messaging:thread_detail' t.thread.id %}"
-        style="padding:12px; border:1px solid #ddd; border-radius:10px; text-decoration:none;">
-        
-        <div style="font-weight:600;">
-          Conversation with {{ t.other_email }}
-        </div>
-
-        <div style="font-size:14px; opacity:0.8;">
-          Updated: {{ t.updated_at }}
-        </div>
-
-      </a>
-    {% endfor %}
-  </div>
-{% else %}
-  <p>No conversations yet.</p>
-{% endif %}
 {% endblock %}
