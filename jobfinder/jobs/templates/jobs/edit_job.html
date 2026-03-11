@@ -1,57 +1,88 @@
 {% extends "base.html" %}
+
+{% block extra_styles %}
+<style>
+.ej-page{max-width:700px;margin:0 auto;padding:24px 16px;}
+.ej-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-md);overflow:hidden;}
+.ej-card-header{background:var(--navy);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;}
+.ej-card-header::before{content:'';position:absolute;right:-20px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(179,163,105,0.1);}
+.ej-card-header h3{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;position:relative;z-index:1;}
+.ej-back{display:inline-flex;align-items:center;padding:7px 14px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:var(--white);border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;transition:all 0.15s;position:relative;z-index:1;}
+.ej-back:hover{background:rgba(255,255,255,0.18);color:var(--white);}
+.ej-card-body{padding:24px;}
+.ej-label{display:block;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);opacity:0.6;margin-bottom:5px;}
+.ej-card-body input[type="text"],
+.ej-card-body input[type="number"],
+.ej-card-body textarea,
+.ej-card-body select{
+  width:100%;padding:10px 12px;border-radius:8px;
+  border:1.5px solid var(--gray-200);
+  font-family:'Barlow',sans-serif;font-size:14px;color:var(--text);
+  background:var(--white);transition:border-color 0.15s,box-shadow 0.15s;
+}
+.ej-card-body input:focus,
+.ej-card-body textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,48,87,0.1);}
+.ej-field{margin-bottom:16px;}
+.ej-check-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gray-100);border-radius:8px;border:1.5px solid var(--gray-200);cursor:pointer;}
+.ej-check-row input[type="checkbox"]{accent-color:var(--navy);width:16px;height:16px;flex-shrink:0;}
+.ej-check-label{font-size:14px;font-weight:600;color:var(--text);cursor:pointer;}
+.ej-btn-row{display:flex;gap:10px;margin-top:20px;}
+.ej-btn{padding:11px 24px;border:none;border-radius:9px;cursor:pointer;font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;text-decoration:none;display:inline-flex;align-items:center;}
+.ej-btn-primary{background:var(--navy);color:var(--white);}
+.ej-btn-primary:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.ej-btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.ej-btn-outline:hover{background:var(--navy-light);color:var(--navy);}
+</style>
+{% endblock %}
+
 {% block content %}
-
-<div class="container py-4" style="max-width:700px;">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Edit Job</h3>
-        <a href="{% url 'my_jobs' %}" class="btn btn-outline-secondary btn-sm">Back</a>
-      </div>
-
+<div class="ej-page">
+  <div class="ej-card">
+    <div class="ej-card-header">
+      <h3>Edit Job</h3>
+      <a href="{% url 'my_jobs' %}" class="ej-back">← Back</a>
+    </div>
+    <div class="ej-card-body">
       <form method="post">
         {% csrf_token %}
-
-        <div class="mb-3">
-          <label class="form-label">Job Title</label>
+        <div class="ej-field">
+          <label class="ej-label">Job Title</label>
           {{ form.title }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Description</label>
+        <div class="ej-field">
+          <label class="ej-label">Description</label>
           {{ form.description }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Skills</label>
+        <div class="ej-field">
+          <label class="ej-label">Skills</label>
           {{ form.skills }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Location</label>
+        <div class="ej-field">
+          <label class="ej-label">Location</label>
           {{ form.location }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Salary</label>
+        <div class="ej-field">
+          <label class="ej-label">Salary</label>
           {{ form.salary }}
         </div>
-
-        <div class="mb-3 form-check">
-          {{ form.remote }}
-          <label class="form-check-label" for="remote">Remote Work Available</label>
+        <div class="ej-field">
+          <label class="ej-check-row">
+            {{ form.remote }}
+            <span class="ej-check-label">Remote Work Available</span>
+          </label>
         </div>
-
-        <div class="mb-3 form-check">
-          {{ form.visa_sponsorship }}
-          <label class="form-check-label" for="visa_sponsorship">Visa Sponsorship Available</label>
+        <div class="ej-field">
+          <label class="ej-check-row">
+            {{ form.visa_sponsorship }}
+            <span class="ej-check-label">Visa Sponsorship Available</span>
+          </label>
         </div>
-
-        <button class="btn btn-primary">Save Changes</button>
-        <a href="{% url 'my_jobs' %}" class="btn btn-secondary">Cancel</a>
+        <div class="ej-btn-row">
+          <button type="submit" class="ej-btn ej-btn-primary">Save Changes</button>
+          <a href="{% url 'my_jobs' %}" class="ej-btn ej-btn-outline">Cancel</a>
+        </div>
       </form>
     </div>
   </div>
 </div>
-
 {% endblock %}

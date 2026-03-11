@@ -1,48 +1,59 @@
 {% extends "base.html" %}
-{% block content %}
 
-<div class="container py-4" style="max-width: 900px;">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">My Jobs</h2>
-    <a href="{% url 'jobs.index' %}" class="btn btn-secondary">Back</a>
+{% block extra_styles %}
+<style>
+.mj-page{max-width:900px;margin:0 auto;padding:24px 16px;}
+.mj-header{background:var(--navy);border-radius:var(--radius);padding:16px 22px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-md);position:relative;overflow:hidden;}
+.mj-header::before{content:'';position:absolute;right:-20px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(179,163,105,0.1);}
+.mj-header h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;position:relative;z-index:1;}
+.mj-back{display:inline-flex;align-items:center;padding:8px 16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:var(--white);border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;transition:all 0.15s;position:relative;z-index:1;}
+.mj-back:hover{background:rgba(255,255,255,0.18);color:var(--white);}
+.mj-list{display:flex;flex-direction:column;gap:10px;}
+.mj-item{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);padding:16px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;transition:box-shadow 0.15s;}
+.mj-item:hover{box-shadow:var(--shadow-md);}
+.mj-item-info{flex:1;min-width:0;}
+.mj-item-title{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:800;color:var(--navy);letter-spacing:0.02em;}
+.mj-item-company{font-size:12px;color:var(--gold);font-weight:600;margin-top:2px;}
+.mj-item-desc{font-size:13px;color:var(--gray-600);margin-top:8px;line-height:1.5;}
+.mj-item-actions{display:flex;gap:8px;flex-shrink:0;align-items:flex-start;}
+.mj-btn{display:inline-flex;align-items:center;padding:7px 14px;border-radius:7px;font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;text-decoration:none;cursor:pointer;border:none;}
+.mj-btn-edit{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.mj-btn-edit:hover{background:var(--navy-light);color:var(--navy);}
+.mj-btn-delete{background:transparent;color:#c0392b;border:1.5px solid #c0392b;}
+.mj-btn-delete:hover{background:#fdf0ee;}
+.mj-empty{font-size:14px;color:var(--gray-400);font-style:italic;padding:32px 0;text-align:center;}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mj-page">
+  <div class="mj-header">
+    <h2>My Jobs</h2>
+    <a href="{% url 'jobs.index' %}" class="mj-back">← Back</a>
   </div>
 
   {% if jobs %}
-    <div class="list-group">
+    <div class="mj-list">
       {% for job in jobs %}
-        <div class="list-group-item">
-          <div class="d-flex justify-content-between align-items-start">
-            <div class="me-3">
-              <div class="fw-semibold">{{ job.title }}</div>
-              <div class="text-muted small">{{ job.recruiter.company_name }}</div>
-              <div class="mt-2 small text-muted">
-                {{ job.description|truncatechars:180 }}
-              </div>
-            </div>
-
-            <div class="d-flex gap-2">
-              <a href="{% url 'edit_job' job.id %}" class="btn btn-outline-secondary btn-sm">
-                Edit
-              </a>
-
-              <form method="post" action="{% url 'delete_job' job.id %}">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-outline-danger btn-sm"
-                        onclick="return confirm('Delete this job?');">
-                  Delete
-                </button>
-              </form>
-            </div>
+        <div class="mj-item">
+          <div class="mj-item-info">
+            <div class="mj-item-title">{{ job.title }}</div>
+            <div class="mj-item-company">{{ job.recruiter.company_name }}</div>
+            <div class="mj-item-desc">{{ job.description|truncatechars:180 }}</div>
+          </div>
+          <div class="mj-item-actions">
+            <a href="{% url 'edit_job' job.id %}" class="mj-btn mj-btn-edit">Edit</a>
+            <form method="post" action="{% url 'delete_job' job.id %}">
+              {% csrf_token %}
+              <button type="submit" class="mj-btn mj-btn-delete"
+                      onclick="return confirm('Delete this job?');">Delete</button>
+            </form>
           </div>
         </div>
       {% endfor %}
     </div>
   {% else %}
-    <div class="alert alert-info">
-      You haven’t posted any jobs yet.
-    </div>
+    <div class="mj-empty">You haven't posted any jobs yet.</div>
   {% endif %}
-
 </div>
-
 {% endblock %}

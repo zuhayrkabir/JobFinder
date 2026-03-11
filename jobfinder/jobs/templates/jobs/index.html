@@ -2,12 +2,7 @@
 {% load static %}
 {% load humanize %}
 
-{% block content %}
-
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
-
+{% block extra_styles %}
 <style>
 :root {
   --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
@@ -17,8 +12,6 @@
   --text:#1a2235;--danger:#c0392b;--success:#1a7a4a;
   --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
 }
-*{box-sizing:border-box;}
-body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
 
 .ji-page{max-width:1200px;margin:0 auto;padding:20px 16px;}
 
@@ -171,6 +164,9 @@ body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text
 .ji-rec-btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
 .ji-rec-btn-outline:hover{background:var(--navy-light);}
 </style>
+{% endblock %}
+
+{% block content %}
 
 <div class="ji-page">
 

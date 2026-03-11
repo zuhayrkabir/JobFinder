@@ -1,58 +1,94 @@
 {% extends "base.html" %}
 
+{% block extra_styles %}
+<style>
+.pj-page{max-width:700px;margin:0 auto;padding:24px 16px;}
+.pj-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-md);overflow:hidden;}
+.pj-card-header{background:var(--navy);padding:16px 24px;position:relative;overflow:hidden;}
+.pj-card-header::before{content:'';position:absolute;right:-20px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(179,163,105,0.1);}
+.pj-card-header h3{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;position:relative;z-index:1;}
+.pj-card-body{padding:24px;}
+.pj-label{display:block;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);opacity:0.6;margin-bottom:5px;}
+.pj-card-body input[type="text"],
+.pj-card-body input[type="number"],
+.pj-card-body textarea,
+.pj-card-body select{
+  width:100%;padding:10px 12px;border-radius:8px;
+  border:1.5px solid var(--gray-200);
+  font-family:'Barlow',sans-serif;font-size:14px;color:var(--text);
+  background:var(--white);transition:border-color 0.15s,box-shadow 0.15s;
+}
+.pj-card-body input:focus,
+.pj-card-body textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,48,87,0.1);}
+.pj-field{margin-bottom:16px;}
+.pj-check-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--gray-100);border-radius:8px;border:1.5px solid var(--gray-200);cursor:pointer;}
+.pj-check-row input[type="checkbox"]{accent-color:var(--navy);width:16px;height:16px;flex-shrink:0;}
+.pj-check-label{font-size:14px;font-weight:600;color:var(--text);cursor:pointer;}
+.pj-divider{border:none;border-top:1px solid var(--gray-200);margin:20px 0;}
+.pj-map-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.pj-map-title{font-size:13px;font-weight:700;color:var(--text);}
+.pj-map-coords{font-size:12px;color:var(--gold);font-weight:600;}
+#postJobMap{height:320px;border-radius:10px;border:1.5px solid var(--gray-200);overflow:hidden;}
+.pj-map-hint{font-size:11px;color:var(--gray-400);margin-top:6px;}
+.pj-btn-row{display:flex;gap:10px;margin-top:20px;}
+.pj-btn{
+  padding:11px 24px;border:none;border-radius:9px;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;
+  text-decoration:none;display:inline-flex;align-items:center;
+}
+.pj-btn-primary{background:var(--navy);color:var(--white);}
+.pj-btn-primary:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.pj-btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.pj-btn-outline:hover{background:var(--navy-light);color:var(--navy);}
+</style>
+{% endblock %}
+
 {% block content %}
-<head>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBh9BMY="
-    crossorigin=""/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin=""></script>
-</head>
 
-<div class="container mt-5" style="max-width:700px;">
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <h3 class="mb-4">Post a Job</h3>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBh9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
+<div class="pj-page">
+  <div class="pj-card">
+    <div class="pj-card-header">
+      <h3>Post a Job</h3>
+    </div>
+    <div class="pj-card-body">
       <form method="post">
         {% csrf_token %}
 
-        <div class="mb-3">
-          <label class="form-label">Job Title</label>
+        <div class="pj-field">
+          <label class="pj-label">Job Title</label>
           {{ form.title }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Description</label>
+        <div class="pj-field">
+          <label class="pj-label">Description</label>
           {{ form.description }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Skills</label>
+        <div class="pj-field">
+          <label class="pj-label">Skills</label>
           {{ form.skills }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Location</label>
+        <div class="pj-field">
+          <label class="pj-label">Location</label>
           {{ form.location }}
         </div>
-
-        <div class="mb-3">
-          <label class="form-label">Salary</label>
+        <div class="pj-field">
+          <label class="pj-label">Salary</label>
           {{ form.salary }}
         </div>
-
-        <div class="mb-3 form-check">
-          <!-- <input type="checkbox" class="form-check-input" id="remote" name="remote" value="False"> -->
-          {{ form.remote }}
-          <label class="form-check-label" for="remote">Remote Work Available</label>
+        <div class="pj-field">
+          <label class="pj-check-row">
+            {{ form.remote }}
+            <span class="pj-check-label">Remote Work Available</span>
+          </label>
         </div>
-
-        <div class="mb-3 form-check">
-          <!-- <input type="checkbox" class="form-check-input" id="visa_sponsorship" name="visa_sponsorship" value="False"> -->
-          {{ form.visa_sponsorship }}
-          <label class="form-check-label" for="visa_sponsorship">Visa Sponsorship Available</label>
+        <div class="pj-field">
+          <label class="pj-check-row">
+            {{ form.visa_sponsorship }}
+            <span class="pj-check-label">Visa Sponsorship Available</span>
+          </label>
         </div>
 
         <div style="display:none;">
@@ -60,21 +96,19 @@
           {{ form.longitude }}
         </div>
 
-        <hr class="my-3">
+        <hr class="pj-divider">
 
-      <div class="d-flex justify-content-between align-items-center">
-        <strong>Pick the job location:</strong>
-        <span class="text-muted" id="pickedCoords">No pin set</span>
-      </div>
+        <div class="pj-map-header">
+          <span class="pj-map-title">Pick the job location</span>
+          <span class="pj-map-coords" id="pickedCoords">No pin set</span>
+        </div>
+        <div id="postJobMap"></div>
+        <div class="pj-map-hint">Click the map to drop a pin. Drag the pin to adjust.</div>
 
-      <div id="postJobMap" style="height: 350px; width: 100%;" class="my-2"></div>
-
-      <div class="text-muted small">
-        Click the map to drop a pin. Drag the pin to adjust.
-      </div>
-
-        <button class="btn btn-primary">Post Job</button>
-        <a href="{% url 'jobs.index' %}" class="btn btn-secondary">Cancel</a>
+        <div class="pj-btn-row">
+          <button type="submit" class="pj-btn pj-btn-primary">Post Job</button>
+          <a href="{% url 'jobs.index' %}" class="pj-btn pj-btn-outline">Cancel</a>
+        </div>
       </form>
     </div>
   </div>
@@ -82,54 +116,35 @@
 
 <script>
 (function() {
-  // These IDs are based on Django’s default naming: id_<fieldname>
-  const latInput = document.getElementById("id_latitude");
-  const lngInput = document.getElementById("id_longitude");
+  const latInput   = document.getElementById("id_latitude");
+  const lngInput   = document.getElementById("id_longitude");
   const coordsLabel = document.getElementById("pickedCoords");
-
-  // Default view (Atlanta) matches what you used on the jobs map page :contentReference[oaicite:3]{index=3}
-  const defaultCenter = [33.7490, -84.3880];
-  const map = L.map("postJobMap").setView(defaultCenter, 10);
-
+  const map = L.map("postJobMap").setView([33.7490, -84.3880], 10);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
-
   let marker = null;
-
   function setLatLng(lat, lng) {
     latInput.value = lat;
     lngInput.value = lng;
     coordsLabel.textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   }
-
-  // If editing an existing job, pre-place marker
   if (latInput.value && lngInput.value) {
     const lat = parseFloat(latInput.value);
     const lng = parseFloat(lngInput.value);
     marker = L.marker([lat, lng], { draggable: true }).addTo(map);
     map.setView([lat, lng], 13);
     setLatLng(lat, lng);
-
-    marker.on("dragend", (e) => {
-      const p = e.target.getLatLng();
-      setLatLng(p.lat, p.lng);
-    });
+    marker.on("dragend", (e) => { const p = e.target.getLatLng(); setLatLng(p.lat, p.lng); });
   }
-
   map.on("click", (e) => {
     const { lat, lng } = e.latlng;
-
     if (!marker) {
       marker = L.marker([lat, lng], { draggable: true }).addTo(map);
-      marker.on("dragend", (ev) => {
-        const p = ev.target.getLatLng();
-        setLatLng(p.lat, p.lng);
-      });
+      marker.on("dragend", (ev) => { const p = ev.target.getLatLng(); setLatLng(p.lat, p.lng); });
     } else {
       marker.setLatLng([lat, lng]);
     }
-
     setLatLng(lat, lng);
   });
 })();
