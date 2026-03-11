@@ -3,36 +3,70 @@
 
 {% block content %}
 
-<div class="container py-4">
-  <div class="col">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--gold-bright:#c9b84c;--gold-light:#f5f1e3;
+  --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --gray-400:#a0a8b8;--gray-600:#5a6170;--text:#1a2235;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+.ar-page{max-width:900px;margin:0 auto;padding:24px 16px;}
+.ar-header{background:var(--navy);border-radius:var(--radius);padding:16px 22px;margin-bottom:18px;box-shadow:var(--shadow-md);position:relative;overflow:hidden;}
+.ar-header::before{content:'';position:absolute;right:-20px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(179,163,105,0.1);}
+.ar-header h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;}
+.ar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.ar-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;transition:transform 0.15s,box-shadow 0.15s;}
+.ar-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.ar-card-top{background:var(--navy);padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.ar-applicant{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:800;color:var(--white);letter-spacing:0.02em;line-height:1.2;}
+.ar-status{
+  flex-shrink:0;padding:4px 10px;border-radius:20px;
+  font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;white-space:nowrap;
+}
+.ar-status-AP{background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);}
+.ar-status-UR{background:rgba(255,193,7,0.25);color:#ffc107;}
+.ar-status-IN{background:rgba(179,163,105,0.3);color:var(--gold-bright);}
+.ar-status-OF{background:rgba(40,167,69,0.25);color:#4ade80;}
+.ar-status-CL{background:rgba(220,53,69,0.25);color:#f87171;}
+.ar-card-body{padding:14px 16px;}
+.ar-job-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.ar-company{font-size:13px;font-weight:600;color:var(--gold);margin-bottom:8px;}
+.ar-date{font-size:11px;color:var(--gray-400);margin-bottom:8px;}
+.ar-note{font-size:13px;color:var(--gray-600);line-height:1.5;}
+</style>
+
+<div class="ar-page">
+  <div class="ar-header">
+    <h2>Applications</h2>
+  </div>
+
+  <div class="ar-grid">
     {% for application in template_data.applications %}
-    <div class="col-md-4 mb-4">
-      <div class="card">
-        <div class="card-body">
-          <h3 class="card-title mb-3 d-flex justify-content-between">{{ application.applicant }}
-            <span class="btn
-              {% if application.status == 'AP' %}
-              btn-secondary
-              {% elif application.status == 'UR' %}
-              btn-warning
-              {% elif application.status == 'IN' %}
-              btn-primary
-              {% elif application.status == 'OF' %}
-              btn-success
-              {% elif application.status == 'CL' %}
-              btn-danger
-              {% else %}
-              btn-secondary
-              {% endif %}
-            ">{{ application.get_status_display }}</span>
-          </h3>
-          <h3 class="card-subtitle mb-3">{{ application.job.title }}</h3>
-          <h5 class="card-subtitle mb-3">{{ application.job.recruiter.company_name }}</h5>
-          <p class="card-text"><small class="text-muted">Applied on {{ application.applied_time|date:"F j, Y, g:i a" }}</small></p>
-          <p class="card-text">{{ application.note }}</p>
+      <div class="ar-card">
+        <div class="ar-card-top">
+          <div class="ar-applicant">{{ application.applicant }}</div>
+          <span class="ar-status
+            {% if application.status == 'AP' %}ar-status-AP
+            {% elif application.status == 'UR' %}ar-status-UR
+            {% elif application.status == 'IN' %}ar-status-IN
+            {% elif application.status == 'OF' %}ar-status-OF
+            {% elif application.status == 'CL' %}ar-status-CL
+            {% else %}ar-status-AP
+            {% endif %}
+          ">{{ application.get_status_display }}</span>
+        </div>
+        <div class="ar-card-body">
+          <div class="ar-job-title">{{ application.job.title }}</div>
+          <div class="ar-company">{{ application.job.recruiter.company_name }}</div>
+          <div class="ar-date">Applied on {{ application.applied_time|date:"F j, Y, g:i a" }}</div>
+          {% if application.note %}<div class="ar-note">{{ application.note }}</div>{% endif %}
         </div>
       </div>
-    </div>
     {% endfor %}
   </div>
 </div>
