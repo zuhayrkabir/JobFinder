@@ -1,213 +1,342 @@
 {% extends "base.html" %}
 {% load static %}
-
-<!-- for dollar commas -->
 {% load humanize %}
 
 {% block content %}
-<head>
-   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-     crossorigin=""/>
-   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-     crossorigin=""></script>
-</head>
 
-<div class="container py-4">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
 
-  <!-- Search bar -->
-  <form method="get" class="mb-3">
-    <div class="input-group">
-      <input
-        type="text"
-        name="searchQuery"
-        class="form-control"
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--gold-bright:#c9b84c;--gold-light:#f5f1e3;
+  --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --gray-300:#d0d5e0;--gray-400:#a0a8b8;--gray-600:#5a6170;
+  --text:#1a2235;--danger:#c0392b;--success:#1a7a4a;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+
+.ji-page{max-width:1200px;margin:0 auto;padding:20px 16px;}
+
+/* ── Search bar ── */
+.ji-search-wrap{margin-bottom:16px;}
+.ji-search-row{display:flex;gap:8px;margin-bottom:8px;}
+.ji-search-input{
+  flex:1;padding:10px 14px;
+  border:1.5px solid var(--gray-200);border-radius:9px;
+  font-family:'Barlow',sans-serif;font-size:14px;color:var(--text);
+  background:var(--white);transition:border-color 0.15s,box-shadow 0.15s;
+}
+.ji-search-input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,48,87,0.1);}
+.ji-search-btn{
+  padding:10px 20px;background:var(--navy);color:var(--white);
+  border:none;border-radius:9px;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:0.04em;text-transform:uppercase;transition:background 0.15s;
+}
+.ji-search-btn:hover{background:var(--navy-mid);}
+.ji-filter-toggle{
+  padding:10px 16px;background:var(--gold-light);
+  border:1.5px solid rgba(179,163,105,0.4);border-radius:9px;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;
+  color:var(--navy);letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;
+}
+.ji-filter-toggle:hover{background:var(--gold-light);border-color:var(--gold);}
+
+/* Filter panel */
+.ji-filter-panel{
+  background:var(--white);border:1px solid var(--gray-200);
+  border-radius:var(--radius);padding:18px 20px;
+  box-shadow:var(--shadow-sm);margin-bottom:10px;
+  display:none;
+}
+.ji-filter-panel.open{display:block;}
+.ji-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;}
+.ji-filter-section-title{
+  font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--navy);opacity:0.6;margin-bottom:8px;
+}
+.ji-check-label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--gray-600);cursor:pointer;margin-bottom:5px;}
+.ji-check-label input[type="checkbox"]{accent-color:var(--navy);width:14px;height:14px;}
+.ji-filter-input{
+  width:100%;padding:8px 10px;border-radius:7px;
+  border:1.5px solid var(--gray-200);
+  font-family:'Barlow',sans-serif;font-size:13px;color:var(--text);
+  transition:border-color 0.15s;margin-top:4px;
+}
+.ji-filter-input:focus{outline:none;border-color:var(--navy);}
+.ji-salary-row{display:flex;gap:8px;}
+.ji-salary-row .ji-filter-input{width:50%;}
+.ji-filter-hint{font-size:11px;color:var(--gray-400);margin-top:3px;}
+
+/* ── Layout ── */
+.ji-layout{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:start;}
+@media(max-width:900px){.ji-layout{grid-template-columns:1fr;}}
+
+/* ── Left panel ── */
+.ji-left{display:flex;flex-direction:column;gap:10px;}
+
+.ji-view-toggle{display:flex;gap:0;border-radius:9px;overflow:hidden;border:1.5px solid var(--navy);}
+.ji-view-btn{
+  flex:1;padding:8px 0;background:transparent;
+  border:none;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:12px;font-weight:700;
+  letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--navy);transition:all 0.15s;
+}
+.ji-view-btn.active{background:var(--navy);color:var(--white);}
+
+.ji-list-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;}
+.ji-list-header{
+  background:var(--navy);padding:11px 16px;
+  display:flex;align-items:center;gap:8px;
+}
+.ji-list-header-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:0.08em;text-transform:uppercase;}
+.ji-list-count{
+  background:rgba(179,163,105,0.25);color:var(--gold);
+  border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;
+}
+.ji-list-scroll{max-height:calc(100vh - 260px);overflow-y:auto;}
+
+.ji-job-item{
+  display:block;width:100%;text-align:left;
+  padding:13px 16px;background:var(--white);
+  border:none;border-bottom:1px solid var(--gray-200);
+  cursor:pointer;transition:background 0.12s;
+}
+.ji-job-item:hover{background:var(--navy-light);}
+.ji-job-item.active{background:var(--navy);}
+.ji-job-item-title{font-size:14px;font-weight:600;color:var(--text);}
+.ji-job-item.active .ji-job-item-title{color:var(--white);}
+.ji-job-item-company{font-size:12px;color:var(--gray-400);margin-top:2px;}
+.ji-job-item.active .ji-job-item-company{color:rgba(255,255,255,0.6);}
+.ji-job-item-match{font-size:11px;color:var(--gold);margin-top:2px;font-weight:600;}
+.ji-job-item.active .ji-job-item-match{color:rgba(179,163,105,0.9);}
+.ji-no-jobs{padding:20px 16px;font-size:13px;color:var(--gray-400);font-style:italic;}
+
+.ji-map-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;}
+#map{height:420px;}
+
+/* ── Right: job detail ── */
+.ji-detail-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;}
+.ji-detail-header{background:var(--navy);padding:16px 20px;}
+.ji-detail-title{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--white);letter-spacing:0.03em;}
+.ji-detail-company{font-size:13px;color:var(--gold);margin-top:3px;font-weight:500;}
+.ji-detail-body{padding:20px;}
+.ji-detail-empty{font-size:13px;color:var(--gray-400);font-style:italic;}
+
+.ji-detail-desc{font-size:14px;color:var(--gray-600);line-height:1.6;margin-bottom:18px;}
+
+.ji-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.ji-meta-item{}
+.ji-meta-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:3px;}
+.ji-meta-value{font-size:14px;font-weight:600;color:var(--text);}
+.ji-meta-skills{font-size:13px;color:var(--gray-600);line-height:1.5;}
+
+.ji-apply-area{border-top:1px solid var(--gray-200);padding-top:16px;margin-top:4px;}
+.ji-incomplete-msg{font-size:13px;color:var(--danger);margin-bottom:10px;}
+.ji-incomplete-msg a{color:var(--danger);font-weight:600;}
+.ji-applied-msg{font-size:13px;color:var(--success);font-weight:600;padding:10px 14px;background:#edfaf2;border-radius:8px;border:1px solid rgba(26,122,74,0.2);}
+.ji-note-field{
+  width:100%;padding:10px 12px;
+  border:1.5px solid var(--gray-200);border-radius:9px;
+  font-family:'Barlow',sans-serif;font-size:13px;color:var(--text);
+  min-height:90px;resize:vertical;margin-bottom:10px;
+  transition:border-color 0.15s;
+}
+.ji-note-field:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,48,87,0.1);}
+.ji-apply-btn{
+  padding:11px 28px;background:var(--navy);color:var(--white);
+  border:none;border-radius:9px;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;
+  letter-spacing:0.04em;text-transform:uppercase;
+  transition:all 0.15s;
+}
+.ji-apply-btn:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+
+/* ── Recruiter footer ── */
+.ji-recruiter-bar{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+.ji-rec-btn{
+  display:inline-flex;align-items:center;
+  padding:10px 20px;border-radius:9px;text-decoration:none;
+  font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;
+  transition:all 0.15s;
+}
+.ji-rec-btn-primary{background:var(--navy);color:var(--white);border:none;}
+.ji-rec-btn-primary:hover{background:var(--navy-mid);color:var(--white);}
+.ji-rec-btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.ji-rec-btn-outline:hover{background:var(--navy-light);}
+</style>
+
+<div class="ji-page">
+
+  <!-- Search -->
+  <form method="get" class="ji-search-wrap">
+    <div class="ji-search-row">
+      <input type="text" name="searchQuery" class="ji-search-input"
         placeholder="Search jobs, companies, keywords..."
-        value="{{ searchQuery }}"
-      >
-      <button class="btn btn-outline-primary" type="submit">Search</button>
+        value="{{ searchQuery }}">
+      <button class="ji-search-btn" type="submit">Search</button>
+      <button class="ji-filter-toggle" type="button" onclick="document.getElementById('filterPanel').classList.toggle('open')">⚙ Filter</button>
     </div>
-    
-    <button class="btn btn-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
-      Filter
-    </button>
-    <div class="collapse" id="collapseFilter">
-      <div class="card card-body">
-        <label for="search_filter">Search by</label>
-        <div class="form-check" id="search_filter">
-          <input class="form-check-input" type="checkbox" name="filter_title" id="filterTitle" {% if filter_title %}checked{% endif %}>
-          <label class="form-check-label" for="filterTitle">Job Title</label>
-          <br>
-          <input class="form-check-input" type="checkbox" name="filter_description" id="filterDescription" {% if filter_description %}checked{% endif %}>
-          <label class="form-check-label" for="filterDescription">Job Description</label>
-          <br>
-          <input class="form-check-input" type="checkbox" name="filter_skills" id="filterSkills" {% if filter_skills %}checked{% endif %}>
-          <label class="form-check-label" for="filterSkills">Skills</label>
-          <br>
-          <input class="form-check-input" type="checkbox" name="filter_location" id="filterLocation" {% if filter_location %}checked{% endif %}>
-          <label class="form-check-label" for="filterLocation">Location</label>
-        </div>
-        <div class="mb-3">
-          <label for="max_distance" class="form-label">Max Distance (miles)</label>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              class="form-control"
-              id="max_distance"
-              name="max_distance"
-              value="{{ max_distance }}"
-              placeholder="e.g. 25"
-            >
-            <div class="form-text">Uses your saved profile location.</div>
-        </div>
-        <label for="form_salary">Salary</label>
-        <!-- TODO Is below width responsive? -->
-        <div class="input-group mb-3 w-50" id="form_salary">
-          <input type="number" class="form-control" name="min_salary" placeholder="from" value="{{ request.GET.min_salary }}">
-          <input type="number" class="form-control" name="max_salary" placeholder="to" value="{{ request.GET.max_salary }}">
-        </div>
-        <label for="form_remote">Modality</label>
-        <div class="form-check" id="form_remote">
-          <input class="form-check-input" type="checkbox" name="filter_onsite" id="filterOnsite" {% if filter_onsite %}checked{% endif %}>
-          <label class="form-check-label" for="filterOnsite">On-site</label>
-          <br>
-          <input class="form-check-input" type="checkbox" name="filter_remote" id="filterRemote" {% if filter_remote %}checked{% endif %}>
-          <label class="form-check-label" for="filterRemote">Remote</label>
-        </div>
-        <label for="form_visa">Visa Sponsorship</label>
-        <div class="form-check" id="form_visa">
-          <input class="form-check-input" type="checkbox" name="filter_visa" id="filterVisa" {% if filter_visa %}checked{% endif %}>
-          <label class="form-check-label" for="filterVisa">Available</label>
+
+    <div class="ji-filter-panel" id="filterPanel">
+      <div class="ji-filter-grid">
+
+        <div>
+          <div class="ji-filter-section-title">Search by</div>
+          <label class="ji-check-label"><input type="checkbox" name="filter_title" id="filterTitle" {% if filter_title %}checked{% endif %}> Job Title</label>
+          <label class="ji-check-label"><input type="checkbox" name="filter_description" id="filterDescription" {% if filter_description %}checked{% endif %}> Job Description</label>
+          <label class="ji-check-label"><input type="checkbox" name="filter_skills" id="filterSkills" {% if filter_skills %}checked{% endif %}> Skills</label>
+          <label class="ji-check-label"><input type="checkbox" name="filter_location" id="filterLocation" {% if filter_location %}checked{% endif %}> Location</label>
         </div>
 
-        {% if is_jobseeker %}
-          <label for="form_other" class="mt-2">Other</label>
-          <div class="form-check" id="form_other">
-            <input class="form-check-input" type="checkbox" name="filter_recommendations" id="filterRecommendations" {% if filter_recommendations %}checked{% endif %}>
-            <label class="form-check-label" for="filterRecommendations">Recommendations by Skills</label>
+        <div>
+          <div class="ji-filter-section-title">Max Distance (miles)</div>
+          <input type="number" min="0" step="1" class="ji-filter-input" id="max_distance" name="max_distance" value="{{ max_distance }}" placeholder="e.g. 25">
+          <div class="ji-filter-hint">Uses your saved profile location.</div>
+        </div>
+
+        <div>
+          <div class="ji-filter-section-title">Salary</div>
+          <div class="ji-salary-row">
+            <input type="number" class="ji-filter-input" name="min_salary" placeholder="from" value="{{ request.GET.min_salary }}">
+            <input type="number" class="ji-filter-input" name="max_salary" placeholder="to" value="{{ request.GET.max_salary }}">
           </div>
-        {% endif %}
-      </div> <!-- /dropdown -->
+        </div>
+
+        <div>
+          <div class="ji-filter-section-title">Modality</div>
+          <label class="ji-check-label"><input type="checkbox" name="filter_onsite" id="filterOnsite" {% if filter_onsite %}checked{% endif %}> On-site</label>
+          <label class="ji-check-label"><input type="checkbox" name="filter_remote" id="filterRemote" {% if filter_remote %}checked{% endif %}> Remote</label>
+          <div class="ji-filter-section-title" style="margin-top:12px;">Visa Sponsorship</div>
+          <label class="ji-check-label"><input type="checkbox" name="filter_visa" id="filterVisa" {% if filter_visa %}checked{% endif %}> Available</label>
+          {% if is_jobseeker %}
+            <div class="ji-filter-section-title" style="margin-top:12px;">Other</div>
+            <label class="ji-check-label"><input type="checkbox" name="filter_recommendations" id="filterRecommendations" {% if filter_recommendations %}checked{% endif %}> Recommendations by Skills</label>
+          {% endif %}
+        </div>
+
+      </div>
     </div>
   </form>
 
-  <div class="row g-3">
-    
-    <!-- LEFT: job list/map -->
-    <div class="col-12 col-lg-4">
+  <div class="ji-layout">
 
-      <!-- view toggle -->
-      <div class="input-group mb-3">
-        <button type="button" id="listButton" class="btn btn-secondary">List</button>
-        <button type="button" id="mapButton" class="btn btn-outline-secondary">Map</button>
+    <!-- LEFT -->
+    <div class="ji-left">
+      <div class="ji-view-toggle">
+        <button type="button" id="listButton" class="ji-view-btn active">List</button>
+        <button type="button" id="mapButton" class="ji-view-btn">Map</button>
       </div>
 
-      <!-- list view -->
-      <div class="card" id="listView">
-        <div class="card-header">
-          <strong>Jobs</strong>
-          <span class="text-muted">({{ jobs|length }})</span>
+      <div class="ji-list-card" id="listView">
+        <div class="ji-list-header">
+          <div class="ji-list-header-title">Jobs</div>
+          <div class="ji-list-count">{{ jobs|length }}</div>
         </div>
-
-        <div class="list-group list-group-flush overflow-auto" style="max-height: calc(100vh - 260px);">
+        <div class="ji-list-scroll">
           {% if jobs %}
             {% for job in jobs %}
-              <button
-                type="button"
-                class="list-group-item list-group-item-action job-item {% if selected and job.id == selected.id %}active{% endif %}"
-                data-job-id="{{ job.id }}">
-                <div class="fw-semibold">{{ job.title }}</div>
-                <div class="small {% if selected and job.id == selected.id %}text-white-50{% else %}text-muted{% endif %}">
-                  {{ job.recruiter.company_name }}
-                </div>
+              <button type="button" class="ji-job-item {% if selected and job.id == selected.id %}active{% endif %}" data-job-id="{{ job.id }}">
+                <div class="ji-job-item-title">{{ job.title }}</div>
+                <div class="ji-job-item-company">{{ job.recruiter.company_name }}</div>
                 {% if filter_recommendations %}
-                  <div class="small {% if selected and job.id == selected.id %}text-white-50{% else %}text-muted{% endif %}">
-                    {{ job.match_score|default:"0" }} matching skill{{ job.match_score|pluralize }}
-                  </div>
+                  <div class="ji-job-item-match">{{ job.match_score|default:"0" }} matching skill{{ job.match_score|pluralize }}</div>
                 {% endif %}
               </button>
             {% endfor %}
           {% else %}
-            <div class="p-3 text-muted">No jobs match your search.</div>
+            <div class="ji-no-jobs">No jobs match your search.</div>
           {% endif %}
         </div>
       </div>
 
-      <!-- leaflet map -->
-       <div class="card" id="mapView" hidden>
-         <div id="map"style="height: 400px;"></div>
-       </div>
+      <div class="ji-map-card" id="mapView" hidden>
+        <div id="map"></div>
+      </div>
     </div>
 
-    <!-- RIGHT: Job detail -->
-    <div class="col-12 col-lg-8">
-      <div class="card">
-        <div class="card-header">
-          <div class="d-flex flex-column">
-            <span class="h5 mb-0" id="jobTitle">
-              {% if selected %}{{ selected.title }}{% else %}Select a job{% endif %}
-            </span>
-            <span class="text-muted" id="jobCompany">
-              {% if selected %}{{ selected.recruiter.company_name }}{% endif %}
-            </span>
-          </div>
+    <!-- RIGHT -->
+    <div class="ji-detail-card">
+      <div class="ji-detail-header">
+        <div class="ji-detail-title" id="jobTitle">
+          {% if selected %}{{ selected.title }}{% else %}Select a job{% endif %}
         </div>
+        <div class="ji-detail-company" id="jobCompany">
+          {% if selected %}{{ selected.recruiter.company_name }}{% endif %}
+        </div>
+      </div>
 
-        <div class="card-body">
+      <div class="ji-detail-body">
         {% if selected %}
-          <div id="jobDescription" class="text-body">
-            {{ selected.description|linebreaksbr }}
+          <div id="jobDescription" class="ji-detail-desc">{{ selected.description|linebreaksbr }}</div>
+
+          <div class="ji-meta-grid">
+            <div class="ji-meta-item">
+              <div class="ji-meta-label">Location</div>
+              <div class="ji-meta-value" id="jobLocation">{{ selected.location }}</div>
+            </div>
+            <div class="ji-meta-item">
+              <div class="ji-meta-label">Salary</div>
+              <div class="ji-meta-value">$<span id="jobSalary">{{ selected.salary|intcomma }}</span></div>
+            </div>
+            <div class="ji-meta-item">
+              <div class="ji-meta-label">Remote Work</div>
+              <div class="ji-meta-value" id="jobRemote">{{ selected.remote|yesno:"Yes,No" }}</div>
+            </div>
+            <div class="ji-meta-item">
+              <div class="ji-meta-label">Visa Sponsorship</div>
+              <div class="ji-meta-value" id="jobVisa">{{ selected.visa_sponsorship|yesno:"Yes,No" }}</div>
+            </div>
+            <div class="ji-meta-item" style="grid-column:1/-1;">
+              <div class="ji-meta-label">Skills</div>
+              <div class="ji-meta-skills" id="jobSkills">{{ selected.skills|linebreaksbr }}</div>
+            </div>
           </div>
-          <div class="mt-3">
-            <strong>Skills:</strong> <span id="jobSkills">{{ selected.skills|linebreaksbr }}</span>
-          </div>
-          <div>
-            <strong>Location:</strong> <span id="jobLocation">{{ selected.location }}</span>
-          </div>
-          <div>
-            <strong>Salary:</strong> $<span id="jobSalary">{{ selected.salary|intcomma }}</span>
-          </div>
-          <div>
-            <strong>Remote Work:</strong> <span id="jobRemote">{{ selected.remote|yesno:"Yes,No" }}</span>
-          </div>
-          <div>
-            <strong>Visa Sponsorship:</strong> <span id="jobVisa">{{ selected.visa_sponsorship|yesno:"Yes,No" }}</span>
-          </div>
-          <br>
-          <div class="text-body">
+
+          <div class="ji-apply-area">
             <form id="applyForm" method="post" action="{% url 'jobs.apply' job_id=selected.id %}">
               {% csrf_token %}
               {% if request.user.seeker_profile %}
-                <p class="text-danger" {% if request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.</p>
-                <p id="alreadyAppliedMessage" class="text-success" {% if not selected_applied %}hidden{% endif %}>You have already applied to this job.</p>
-                <textarea id="noteField" class="form-control mb-3" name="note" required
-                placeholder="Write a personalized note..." {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}></textarea>
-                <button id="submitButton" type="submit" class="nav-button" {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>Apply</button>
+                <p class="ji-incomplete-msg" {% if request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>
+                  Please <a href="{% url 'accounts.profile' %}">complete your profile</a> before applying.
+                </p>
+                <p id="alreadyAppliedMessage" class="ji-applied-msg" {% if not selected_applied %}hidden{% endif %}>
+                  ✓ You have already applied to this job.
+                </p>
+                <textarea id="noteField" class="ji-note-field" name="note" required
+                  placeholder="Write a personalized note..."
+                  {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}></textarea>
+                <button id="submitButton" type="submit" class="ji-apply-btn"
+                  {% if selected_applied or not request.user.seeker_profile.is_profile_complete %}hidden{% endif %}>
+                  Apply Now
+                </button>
               {% endif %}
             </form>
           </div>
         {% else %}
-          <span class="text-muted">Click a job on the left to see details.</span>
+          <span class="ji-detail-empty">Click a job on the left to see details.</span>
         {% endif %}
-        </div>
       </div>
     </div>
+
   </div>
-  <br>
 
   {% if request.user.is_authenticated and request.user.recruiter_profile %}
-  <div class="d-flex justify-content-end gap-2 mb-3">
-      <a href="{% url 'post_job' %}" class="btn btn-primary">Post Job</a>
-      <a href="{% url 'my_jobs' %}" class="btn btn-outline-primary">My Jobs</a>
+  <div class="ji-recruiter-bar">
+    <a href="{% url 'post_job' %}" class="ji-rec-btn ji-rec-btn-primary">Post Job</a>
+    <a href="{% url 'my_jobs' %}" class="ji-rec-btn ji-rec-btn-outline">My Jobs</a>
   </div>
   {% endif %}
-    
+
 </div>
 
-
-<!-- Jobs JSON payload for instant click-to-expand -->
+<!-- Jobs JSON payload -->
 <script id="jobsData" type="application/json">
   {{ jobs_json|safe }}
 </script>
@@ -222,36 +351,24 @@
 
     const jobsById = new Map(jobs.map(j => [String(j.id), j]));
 
-    const titleEl = document.getElementById("jobTitle");
-    const companyEl = document.getElementById("jobCompany");
-    const descEl = document.getElementById("jobDescription");
-    const skillsEl = document.getElementById("jobSkills");
-    const locationEl = document.getElementById("jobLocation");
-    const salaryEl = document.getElementById("jobSalary");
-    const remoteEl = document.getElementById("jobRemote");
-    const visaEl = document.getElementById("jobVisa");
-    const applyForm = document.getElementById("applyForm");
-    const noteField = document.getElementById("noteField");
-    const submitButton = document.getElementById("submitButton");
+    const titleEl       = document.getElementById("jobTitle");
+    const companyEl     = document.getElementById("jobCompany");
+    const descEl        = document.getElementById("jobDescription");
+    const skillsEl      = document.getElementById("jobSkills");
+    const locationEl    = document.getElementById("jobLocation");
+    const salaryEl      = document.getElementById("jobSalary");
+    const remoteEl      = document.getElementById("jobRemote");
+    const visaEl        = document.getElementById("jobVisa");
+    const applyForm     = document.getElementById("applyForm");
+    const noteField     = document.getElementById("noteField");
+    const submitButton  = document.getElementById("submitButton");
     const alreadyAppliedMessage = document.getElementById("alreadyAppliedMessage");
 
     function setActive(button) {
-      document.querySelectorAll(".job-item.active").forEach(el => {
-        el.classList.remove("active");
-        el.querySelectorAll(".small").forEach(small => {
-          small.classList.remove("text-white-50");
-          small.classList.add("text-muted");
-        });
-      });
-
+      document.querySelectorAll(".ji-job-item.active").forEach(el => el.classList.remove("active"));
       button.classList.add("active");
-      button.querySelectorAll(".small").forEach(small => {
-        small.classList.remove("text-muted");
-        small.classList.add("text-white-50");
-      });
     }
 
-    // Preserve line breaks / HTML injection sanitize
     function sanitizeHTML(str) {
       return str.replaceAll("&", "&amp;")
                 .replaceAll("<", "&lt;")
@@ -262,17 +379,15 @@
     let profileCreated = {{ request.user.seeker_profile.is_profile_complete|yesno:"true,false" }};
 
     function renderJob(job) {
-      titleEl.textContent = job.title || "";
+      titleEl.textContent   = job.title || "";
       companyEl.textContent = job.company || "";
-      // const save = sanitizeHTML(job.description || "");
-      // descEl.innerHTML = safe || "<span class='text-muted'>No description.</span>";
-      descEl.innerHTML = sanitizeHTML(job.description || "");
-      skillsEl.innerHTML = sanitizeHTML(job.skills || "");
-      locationEl.innerHTML = sanitizeHTML(job.location || "");
-      salaryEl.innerHTML = `${(job.salary || 0).toLocaleString()}`;
-      remoteEl.innerHTML = job.remote ? "Yes" : "No";
-      visaEl.innerHTML = job.visa_sponsorship ? "Yes" : "No";
-      applyForm.action = "{% url 'jobs.apply' job_id=0 %}".replace("/0", `/${job.id}`);
+      descEl.innerHTML      = sanitizeHTML(job.description || "");
+      skillsEl.innerHTML    = sanitizeHTML(job.skills || "");
+      locationEl.innerHTML  = sanitizeHTML(job.location || "");
+      salaryEl.innerHTML    = `${(job.salary || 0).toLocaleString()}`;
+      remoteEl.innerHTML    = job.remote ? "Yes" : "No";
+      visaEl.innerHTML      = job.visa_sponsorship ? "Yes" : "No";
+      applyForm.action      = "{% url 'jobs.apply' job_id=0 %}".replace("/0", `/${job.id}`);
       if (!profileCreated) {
         alreadyAppliedMessage.hidden = true;
         noteField.hidden = true;
@@ -288,7 +403,7 @@
       }
     }
 
-    jobButtons = document.querySelectorAll(".job-item");
+    const jobButtons = document.querySelectorAll(".ji-job-item");
     jobButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-job-id");
@@ -296,17 +411,18 @@
         if (!job) return;
         setActive(btn);
         renderJob(job);
-       map.setView([job.latitude, job.longitude], 10); // focus map on selected job
+        map.setView([job.latitude, job.longitude], 10);
       });
     });
-    const map = L.map("map"); // initial location doesn't work
+
+    const map = L.map("map");
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      // maxZoom: 19, // I don't think we need this
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
+
     for (let job of jobsById.values()) {
       if (job.latitude == null || job.longitude == null) continue;
-      const m = L.marker([job.latitude, job.longitude]).addTo(map)
+      const m = L.marker([job.latitude, job.longitude]).addTo(map);
       m.bindPopup(`<b>${job.title}</b><br>${job.company}`).openPopup();
       m.on('click', () => {
         for (let btn of jobButtons) {
@@ -317,38 +433,33 @@
         }
       });
     }
+
     if (jobs.length > 0 && jobs[0].latitude != null && jobs[0].longitude != null) {
-      map.setView([jobs[0].latitude, jobs[0].longitude], 10)
+      map.setView([jobs[0].latitude, jobs[0].longitude], 10);
     } else {
-      map.setView([33.7490, -84.3880], 10) // fallback (Atlanta)
+      map.setView([33.7490, -84.3880], 10);
     }
 
     const listButton = document.getElementById("listButton");
-    const mapButton = document.getElementById("mapButton");
-    const listView = document.getElementById("listView");
-    const mapView = document.getElementById("mapView");
+    const mapButton  = document.getElementById("mapButton");
+    const listView   = document.getElementById("listView");
+    const mapView    = document.getElementById("mapView");
 
     listButton.addEventListener("click", () => {
       listView.hidden = false;
-      mapView.hidden = true;
-      // toggle un/selected button styles
-      listButton.classList.remove("btn-outline-secondary");
-      listButton.classList.add("btn-secondary");
-      mapButton.classList.remove("btn-secondary");
-      mapButton.classList.add("btn-outline-secondary");
+      mapView.hidden  = true;
+      listButton.classList.add("active");
+      mapButton.classList.remove("active");
     });
 
     mapButton.addEventListener("click", () => {
       listView.hidden = true;
-      mapView.hidden = false;
+      mapView.hidden  = false;
       setTimeout(() => map.invalidateSize(), 0);
-      listButton.classList.remove("btn-secondary");
-      listButton.classList.add("btn-outline-secondary");
-      mapButton.classList.remove("btn-outline-secondary");
-      mapButton.classList.add("btn-secondary");
+      mapButton.classList.add("active");
+      listButton.classList.remove("active");
     });
   })();
-
 </script>
 
 {% endblock %}
