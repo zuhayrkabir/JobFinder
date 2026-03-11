@@ -1,54 +1,109 @@
 {% extends "base.html" %}
 {% block content %}
 
-<div style="max-width: 760px; margin: 0 auto;">
-  <div style="border:1px solid #ddd; border-radius:12px; padding:16px;">
-    <h2 style="margin:0 0 10px;">Send Email</h2>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
 
-    {% if sent %}
-      <div style="background:#e8fff1; border:1px solid #b7f0cb; padding:10px; border-radius:10px; margin-bottom:12px;">
-        Email sent.
-      </div>
-    {% endif %}
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--gold-bright:#c9b84c;--gold-light:#f5f1e3;
+  --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --gray-400:#a0a8b8;--gray-600:#5a6170;--text:#1a2235;
+  --danger:#c0392b;--success:#1a7a4a;--warn:#b35c00;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+.ce-page{max-width:760px;margin:0 auto;padding:24px 16px;}
+.ce-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;}
+.ce-card-header{background:var(--navy);padding:12px 20px;display:flex;align-items:center;gap:9px;}
+.ce-card-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.ce-card-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:0.08em;text-transform:uppercase;}
+.ce-card-body{padding:20px;}
 
-    {% if smtp_not_configured %}
-      <div style="background:#fff7e6; border:1px solid #ffd18a; padding:10px; border-radius:10px; margin-bottom:12px;">
-        Email sending is not configured (currently using the console backend). Set SMTP env vars and restart the server.
-      </div>
-    {% endif %}
+.ce-alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;}
+.ce-alert-success{background:#edfaf2;border:1px solid rgba(26,122,74,0.2);color:var(--success);}
+.ce-alert-warn{background:#fff8ec;border:1px solid rgba(179,92,0,0.2);color:var(--warn);}
+.ce-alert-danger{background:#fdf0ee;border:1px solid rgba(192,57,43,0.2);color:var(--danger);}
 
-    {% if error %}
-      <div style="background:#ffecec; border:1px solid #f3b3b3; padding:10px; border-radius:10px; margin-bottom:12px;">
-        {{ error }}
-      </div>
-    {% endif %}
+.ce-label{display:block;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);opacity:0.6;margin-bottom:5px;}
+.ce-input,.ce-textarea{
+  width:100%;padding:9px 12px;border-radius:8px;
+  border:1.5px solid var(--gray-200);
+  font-family:'Barlow',sans-serif;font-size:14px;color:var(--text);
+  background:var(--white);transition:border-color 0.15s,box-shadow 0.15s;
+}
+.ce-input:focus,.ce-textarea:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,48,87,0.1);}
+.ce-input[readonly]{background:var(--gray-100);color:var(--gray-600);}
+.ce-textarea{resize:vertical;}
+.ce-textarea-readonly{background:var(--gray-100);color:var(--gray-600);white-space:pre-wrap;}
+.ce-hint{font-size:11px;color:var(--gray-400);margin-top:4px;}
+.ce-field{margin-bottom:14px;}
 
-    <form method="post">
-      {% csrf_token %}
-      <input type="hidden" name="user_id" value="{{ user_id }}">
+.ce-btn-row{display:flex;gap:10px;margin-top:4px;}
+.ce-btn{
+  padding:10px 22px;border:none;border-radius:8px;cursor:pointer;
+  font-family:'Barlow',sans-serif;font-size:13px;font-weight:700;
+  letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;
+  text-decoration:none;display:inline-flex;align-items:center;
+}
+.ce-btn-primary{background:var(--navy);color:var(--white);}
+.ce-btn-primary:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.ce-btn-outline{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.ce-btn-outline:hover{background:var(--navy-light);color:var(--navy);}
+</style>
 
-      <label style="display:block; margin:10px 0 6px;">To</label>
-      <input type="email" value="{{ to_email }}" class="form-control" readonly>
+<div class="ce-page">
+  <div class="ce-card">
+    <div class="ce-card-header">
+      <div class="ce-card-dot"></div>
+      <div class="ce-card-title">Send Email</div>
+    </div>
+    <div class="ce-card-body">
 
-      <label style="display:block; margin:10px 0 6px;">Subject</label>
-      <input type="text" name="subject" class="form-control" value="{{ subject|default:'' }}" required>
+      {% if sent %}
+        <div class="ce-alert ce-alert-success">✓ Email sent successfully.</div>
+      {% endif %}
+      {% if smtp_not_configured %}
+        <div class="ce-alert ce-alert-warn">⚠ Email sending is not configured (currently using the console backend). Set SMTP env vars and restart the server.</div>
+      {% endif %}
+      {% if error %}
+        <div class="ce-alert ce-alert-danger">{{ error }}</div>
+      {% endif %}
 
-      <label style="display:block; margin:10px 0 6px;">Body</label>
-      <textarea rows="4" class="form-control" readonly style="background:#f8f9fa; white-space:pre-wrap;">{{ header|default:'' }}</textarea>
-      <div style="margin-top:8px; font-size:12px; opacity:.7;">
-        Add your message below (the header above is automatically included and cannot be edited).
-      </div>
-      <textarea name="message" rows="8" class="form-control" style="margin-top:8px;">{{ message|default:'' }}</textarea>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="user_id" value="{{ user_id }}">
 
-      <div style="margin-top:14px; display:flex; gap:10px;">
-        <button type="submit" class="nav-button">Send</button>
-        <a href="{% url 'messaging:start_thread' %}?user_id={{ user_id }}" class="nav-button" style="text-decoration:none; display:inline-flex; align-items:center;">
-          Back
-        </a>
-      </div>
-    </form>
+        <div class="ce-field">
+          <label class="ce-label">To</label>
+          <input type="email" value="{{ to_email }}" class="ce-input" readonly>
+        </div>
+
+        <div class="ce-field">
+          <label class="ce-label">Subject</label>
+          <input type="text" name="subject" class="ce-input" value="{{ subject|default:'' }}" required>
+        </div>
+
+        <div class="ce-field">
+          <label class="ce-label">Header (auto-included)</label>
+          <textarea class="ce-textarea ce-textarea-readonly" rows="3" readonly>{{ header|default:'' }}</textarea>
+          <div class="ce-hint">This header is automatically included and cannot be edited.</div>
+        </div>
+
+        <div class="ce-field">
+          <label class="ce-label">Your Message</label>
+          <textarea name="message" rows="8" class="ce-textarea">{{ message|default:'' }}</textarea>
+        </div>
+
+        <div class="ce-btn-row">
+          <button type="submit" class="ce-btn ce-btn-primary">Send</button>
+          <a href="{% url 'messaging:start_thread' %}?user_id={{ user_id }}" class="ce-btn ce-btn-outline">← Back</a>
+        </div>
+      </form>
+
+    </div>
   </div>
 </div>
 
 {% endblock %}
-
