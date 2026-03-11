@@ -2,39 +2,67 @@
 {% load static %}
 
 {% block content %}
-<div class="container py-4">
-  <div class="d-flex align-items-center justify-content-between mb-3">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--gold-bright:#c9b84c;--gold-light:#f5f1e3;
+  --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --gray-400:#a0a8b8;--gray-600:#5a6170;--text:#1a2235;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+.rp-page{max-width:860px;margin:0 auto;padding:24px 16px;}
+.rp-header{background:var(--navy);border-radius:var(--radius);padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-md);position:relative;overflow:hidden;}
+.rp-header::before{content:'';position:absolute;right:-20px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(179,163,105,0.1);}
+.rp-header h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;}
+.rp-header .sub{font-size:12px;color:var(--gold);margin-top:3px;font-weight:500;}
+.rp-edit-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;background:var(--gold);color:var(--navy);border-radius:8px;text-decoration:none;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;position:relative;z-index:1;}
+.rp-edit-btn:hover{background:var(--gold-bright);transform:translateY(-1px);color:var(--navy);}
+.rp-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);overflow:hidden;}
+.rp-card-header{background:var(--navy);padding:11px 20px;display:flex;align-items:center;gap:9px;}
+.rp-card-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.rp-card-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:0.08em;text-transform:uppercase;}
+.rp-card-body{padding:20px;}
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.rp-field-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:4px;}
+.rp-field-value{font-size:14px;color:var(--text);font-weight:500;}
+</style>
+
+<div class="rp-page">
+  <div class="rp-header">
     <div>
-      <h2 class="mb-0">My Profile</h2>
-      <div class="text-muted small">Signed in as {{ request.user.email }}</div>
+      <h2>My Profile</h2>
+      <div class="sub">{{ request.user.email }}</div>
     </div>
-    <a href="{% url 'accounts.recruiter_profile_edit' %}" class="btn btn-primary">
-      <i class="fa-solid fa-pen-to-square me-2"></i>Edit Profile
-    </a>
+    <a href="{% url 'accounts.recruiter_profile_edit' %}" class="rp-edit-btn">✏ Edit Profile</a>
   </div>
 
-  <!-- Recruiter Summary -->
-  <div class="card shadow-sm mb-4">
-    <div class="card-body">
-      <h5 class="card-title mb-3">Recruiter Info</h5>
-
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="fw-semibold">First Name</div>
-          <div class="text-muted">{{ profile.user.first_name|default:"—" }}</div>
+  <div class="rp-card">
+    <div class="rp-card-header">
+      <div class="rp-card-dot"></div>
+      <div class="rp-card-title">Recruiter Info</div>
+    </div>
+    <div class="rp-card-body">
+      <div class="rp-grid">
+        <div>
+          <div class="rp-field-label">First Name</div>
+          <div class="rp-field-value">{{ profile.user.first_name|default:"—" }}</div>
         </div>
-
-        <div class="col-md-6">
-          <div class="fw-semibold">Last Name</div>
-          <div class="text-muted">{{ profile.user.last_name|default:"—" }}</div>
+        <div>
+          <div class="rp-field-label">Last Name</div>
+          <div class="rp-field-value">{{ profile.user.last_name|default:"—" }}</div>
         </div>
-
-        <div class="col-md-6">
-          <div class="fw-semibold">Company</div>
-          <div class="text-muted">{{ profile.company_name|default:"—" }}</div>
+        <div>
+          <div class="rp-field-label">Company</div>
+          <div class="rp-field-value">{{ profile.company_name|default:"—" }}</div>
         </div>
       </div>
     </div>
   </div>
 </div>
+
 {% endblock %}

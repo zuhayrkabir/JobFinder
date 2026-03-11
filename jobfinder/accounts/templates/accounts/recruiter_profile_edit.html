@@ -2,56 +2,90 @@
 {% load static %}
 
 {% block content %}
-<div class="container py-4">
-  <div class="d-flex align-items-center justify-content-between mb-3">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy:#003057;--navy-mid:#004080;--navy-light:#e8eef5;
+  --gold:#B3A369;--gold-bright:#c9b84c;--gold-light:#f5f1e3;
+  --white:#ffffff;--gray-100:#f4f6f9;--gray-200:#eef0f4;
+  --gray-400:#a0a8b8;--gray-600:#5a6170;--text:#1a2235;--danger:#c0392b;
+  --radius:14px;--shadow-sm:0 1px 4px rgba(0,30,80,0.08);--shadow-md:0 4px 16px rgba(0,30,80,0.12);
+}
+*{box-sizing:border-box;}
+body{font-family:'Barlow',sans-serif;background:var(--gray-100);color:var(--text);}
+.re-page{max-width:860px;margin:0 auto;padding:24px 16px;}
+.re-header{background:var(--navy);border-radius:var(--radius);padding:20px 24px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-md);position:relative;overflow:hidden;}
+.re-header::before{content:'';position:absolute;right:-20px;top:-30px;width:130px;height:130px;border-radius:50%;background:rgba(179,163,105,0.1);}
+.re-header h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:800;color:var(--white);letter-spacing:0.05em;text-transform:uppercase;}
+.re-header .sub{font-size:12px;color:var(--gold);margin-top:3px;}
+.re-back{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:var(--white);border-radius:8px;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;transition:all 0.15s;position:relative;z-index:1;}
+.re-back:hover{background:rgba(255,255,255,0.18);color:var(--white);}
+.re-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);margin-bottom:14px;overflow:hidden;}
+.re-card-header{background:var(--navy);padding:11px 20px;display:flex;align-items:center;gap:9px;}
+.re-card-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.re-card-title{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:0.08em;text-transform:uppercase;}
+.re-card-body{padding:20px;}
+.re-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.re-label{display:block;font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--navy);opacity:0.6;margin-bottom:5px;}
+.re-card-body input[type="text"]{width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid var(--gray-200);font-family:'Barlow',sans-serif;font-size:14px;color:var(--text);background:var(--white);transition:border-color 0.15s,box-shadow 0.15s;}
+.re-card-body input:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,48,87,0.1);}
+.re-error{font-size:11px;color:var(--danger);margin-top:4px;}
+.re-alert{background:#fdf0ee;border:1px solid rgba(192,57,43,0.2);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--danger);margin-bottom:14px;}
+.re-footer{display:flex;gap:10px;margin-top:6px;}
+.re-save-btn{display:inline-flex;align-items:center;gap:7px;padding:11px 24px;background:var(--navy);color:var(--white);border:none;border-radius:8px;cursor:pointer;font-family:'Barlow',sans-serif;font-size:14px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;transition:all 0.15s;}
+.re-save-btn:hover{background:var(--navy-mid);transform:translateY(-1px);box-shadow:var(--shadow-md);}
+.re-cancel-btn{display:inline-flex;align-items:center;padding:11px 20px;background:transparent;color:var(--gray-600);border:1.5px solid var(--gray-200);border-radius:8px;text-decoration:none;font-size:13px;font-weight:600;transition:all 0.15s;}
+.re-cancel-btn:hover{border-color:var(--navy);color:var(--navy);}
+</style>
+
+<div class="re-page">
+  <div class="re-header">
     <div>
-      <h2 class="mb-0">Edit Profile</h2>
-      <div class="text-muted small">Update your recruiter info.</div>
+      <h2>Edit Profile</h2>
+      <div class="sub">Update your recruiter info.</div>
     </div>
-    <a href="{% url 'accounts.profile' %}" class="btn btn-outline-secondary">
-      <i class="fa-solid fa-arrow-left me-2"></i>Back
-    </a>
+    <a href="{% url 'accounts.profile' %}" class="re-back">← Back</a>
   </div>
 
   <form method="post" novalidate>
     {% csrf_token %}
 
-    <div class="card shadow-sm mb-4">
-      <div class="card-body">
-        <h5 class="card-title mb-3">Recruiter Info</h5>
-
+    <div class="re-card">
+      <div class="re-card-header">
+        <div class="re-card-dot"></div>
+        <div class="re-card-title">Recruiter Info</div>
+      </div>
+      <div class="re-card-body">
         {% if form.non_field_errors %}
-          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          <div class="re-alert">{{ form.non_field_errors }}</div>
         {% endif %}
-
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label" for="{{ form.first_name.id_for_label }}">First Name</label>
+        <div class="re-grid">
+          <div>
+            <label class="re-label" for="{{ form.first_name.id_for_label }}">First Name</label>
             {{ form.first_name }}
-            {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors }}</div>{% endif %}
+            {% if form.first_name.errors %}<div class="re-error">{{ form.first_name.errors }}</div>{% endif %}
           </div>
-
-          <div class="col-md-6">
-            <label class="form-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
+          <div>
+            <label class="re-label" for="{{ form.last_name.id_for_label }}">Last Name</label>
             {{ form.last_name }}
-            {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors }}</div>{% endif %}
+            {% if form.last_name.errors %}<div class="re-error">{{ form.last_name.errors }}</div>{% endif %}
           </div>
-
-          <div class="col-md-6">
-            <label class="form-label" for="{{ form.company_name.id_for_label }}">Company</label>
+          <div>
+            <label class="re-label" for="{{ form.company_name.id_for_label }}">Company</label>
             {{ form.company_name }}
-            {% if form.company_name.errors %}<div class="text-danger small">{{ form.company_name.errors }}</div>{% endif %}
+            {% if form.company_name.errors %}<div class="re-error">{{ form.company_name.errors }}</div>{% endif %}
           </div>
         </div>
       </div>
     </div>
 
-    <div class="d-flex gap-2">
-      <button type="submit" class="btn btn-success">
-        <i class="fa-solid fa-floppy-disk me-2"></i>Save Changes
-      </button>
-      <a href="{% url 'accounts.profile' %}" class="btn btn-outline-secondary">Cancel</a>
+    <div class="re-footer">
+      <button type="submit" class="re-save-btn">💾 Save Changes</button>
+      <a href="{% url 'accounts.profile' %}" class="re-cancel-btn">Cancel</a>
     </div>
   </form>
 </div>
+
 {% endblock %}
