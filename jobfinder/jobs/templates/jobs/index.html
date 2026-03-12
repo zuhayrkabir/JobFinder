@@ -338,7 +338,7 @@
 </script>
 
 <script>
-  (function () {
+  window.addEventListener("DOMContentLoaded", function () {
     const dataEl = document.getElementById("jobsData");
     if (!dataEl) return;
 
@@ -407,13 +407,22 @@
         if (!job) return;
         setActive(btn);
         renderJob(job);
-        map.setView([job.latitude, job.longitude], 10);
+        if (job.latitude != null && job.longitude != null) {
+          map.setView([job.latitude, job.longitude], 10);
+        }
       });
     });
 
+    // Leaflet is loaded via a deferred script in base.html.
+    // If we run before it initializes, `L` is undefined and the whole page JS breaks.
+    if (typeof window.L === "undefined") {
+      console.warn("Leaflet (L) not available; map view disabled.");
+      return;
+    }
+
     const map = L.map("map");
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(map);
 
     for (let job of jobsById.values()) {
@@ -455,7 +464,7 @@
       mapButton.classList.add("active");
       listButton.classList.remove("active");
     });
-  })();
+  });
 </script>
 
 {% endblock %}
