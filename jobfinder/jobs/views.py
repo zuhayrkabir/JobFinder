@@ -14,7 +14,7 @@ import re
 def _tokenize_keywords(text: str) -> set[str]:
     if not text:
         return set()
-    tokens = re.findall(r"[A-Za-z0-9\+#\.]+", text.lower())
+    tokens = [t.strip(".") for t in re.findall(r"[A-Za-z0-9\+#\.]+", text.lower())]
     stop = {
         "and", "or", "the", "a", "an", "to", "of", "in", "for", "with", "on", "at", "by",
         "is", "are", "be", "as", "from", "this", "that",
